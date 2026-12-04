@@ -38,6 +38,9 @@ Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this
   Percentage month-over-month deltas remain optional follow-up.
 - T7 — Family profiles.
 - T8 — Packaging: NSIS installer, WebView2 mode, optional portable data folder.
+  [PARTIAL, inline] NSIS installer built: `src-tauri/target/release/bundle/nsis/Finanzas_0.1.0_x64-setup.exe`
+  (2.20 MiB). WebView2 uses the Windows 10/11 bundled runtime by default. Portable data folder still pending.
+  The installer is unsigned, so Windows SmartScreen may warn on other machines.
 
 ## Log
 
@@ -73,3 +76,7 @@ Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this
   existing databases, goal progress from linked saving movements, and unlink-on-delete so history is kept.
   Responsive pass: minimum window lowered to 640x540, breakpoints at 980px and 640px, stacked grids, wrapped
   header and restructured movement rows. 13 Rust tests and 11 frontend tests green; build green.
+- L14 — USER (verbatim): "Continua"
+  Chose T8. Set `productName` to "Finanzas" and bundle targets to NSIS. Release build succeeded (4m27s) and
+  produced `Finanzas_0.1.0_x64-setup.exe` (2.20 MiB) plus a 6.13 MiB standalone binary. Installer is unsigned;
+  SmartScreen may warn for recipients. Regenerate with `npm run tauri build`.
