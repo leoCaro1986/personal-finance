@@ -24,6 +24,31 @@
   -webkit-font-smoothing: antialiased;
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f4f6fb;
+  --bg-soft: #eef2f9;
+  --surface: #ffffff;
+  --surface-2: #f7f9fd;
+  --border: #d7deeb;
+  --text: #0f172a;
+  --muted: #5b6b83;
+  --accent: #4f46e5;
+  --accent-strong: #4338ca;
+  --income: #0f9d6e;
+  --expense: #dc2626;
+  --saving: #2563eb;
+  --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+}
+
+:root[data-theme="light"] body {
+  background:
+    radial-gradient(900px 500px at 15% -10%, rgba(99, 102, 241, 0.12), transparent),
+    radial-gradient(700px 420px at 110% 10%, rgba(34, 211, 238, 0.1), transparent),
+    var(--bg);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -460,6 +485,33 @@ p {
   color: var(--muted);
 }
 
+.settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.settings__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings__label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.settings .kind-selector {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.settings .kind-option.is-active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
 .goals {
   display: flex;
   flex-direction: column;
@@ -563,6 +615,10 @@ p {
   }
 
   .goal-form {
+    grid-template-columns: 1fr;
+  }
+
+  .settings {
     grid-template-columns: 1fr;
   }
 

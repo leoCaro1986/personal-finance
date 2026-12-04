@@ -10,10 +10,12 @@ import { buildMonthlyTotals } from "./features/movements/monthlyTotals";
 import { useMovements } from "./features/movements/useMovements";
 import { SavingsGoalsPanel } from "./features/savings/SavingsGoalsPanel";
 import { useSavingsGoals } from "./features/savings/useSavingsGoals";
+import { SettingsProvider } from "./features/settings/SettingsContext";
+import { SettingsPanel } from "./features/settings/SettingsPanel";
 import type { NewMovementInput } from "./types/movement";
 import "./App.css";
 
-function App() {
+function FinanceApp() {
   const { movements, isLoading, error, addMovement, removeMovement } =
     useMovements();
   const {
@@ -100,7 +102,20 @@ function App() {
           onDelete={removeGoal}
         />
       </section>
+
+      <section className="card">
+        <h2 className="card__title">Ajustes</h2>
+        <SettingsPanel />
+      </section>
     </main>
+  );
+}
+
+function App() {
+  return (
+    <SettingsProvider>
+      <FinanceApp />
+    </SettingsProvider>
   );
 }
 

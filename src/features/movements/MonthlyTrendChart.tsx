@@ -1,3 +1,4 @@
+import { useSettings } from "../settings/SettingsContext";
 import { formatMonthLabel, formatMonthShort } from "../../lib/date";
 import { formatCents } from "../../lib/money";
 import type { MonthlyTotal } from "./monthlyTotals";
@@ -26,6 +27,7 @@ export function MonthlyTrendChart({
   series,
   selectedMonth,
 }: MonthlyTrendChartProps) {
+  const { settings } = useSettings();
   const groupWidth = CHART_WIDTH / Math.max(series.length, 1);
   const barWidth = Math.max(6, (groupWidth - 24) / 3);
   const maxValue = Math.max(
@@ -98,7 +100,7 @@ export function MonthlyTrendChart({
                     rx={2}
                   >
                     <title>
-                      {`${formatMonthLabel(item.month)} · ${entry.label}: ${formatCents(value)}`}
+                      {`${formatMonthLabel(item.month)} · ${entry.label}: ${formatCents(value, settings.currency)}`}
                     </title>
                   </rect>
                 );

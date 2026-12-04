@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 
 import { MoneyInput } from "../../components/MoneyInput";
 import { amountInputToCents, formatCents } from "../../lib/money";
+import { useSettings } from "../settings/SettingsContext";
 import type {
   NewSavingsGoalInput,
   SavingsGoal,
@@ -18,6 +19,7 @@ export function SavingsGoalsPanel({
   onCreate,
   onDelete,
 }: SavingsGoalsPanelProps) {
+  const { settings } = useSettings();
   const [name, setName] = useState("");
   const [target, setTarget] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -124,10 +126,11 @@ export function SavingsGoalsPanel({
                 </div>
 
                 <p className="goal-item__meta">
-                  {formatCents(goal.saved_cents)} de{" "}
-                  {formatCents(goal.target_cents)} · {percent}%
+                  {formatCents(goal.saved_cents, settings.currency)} de{" "}
+                  {formatCents(goal.target_cents, settings.currency)} ·{" "}
+                  {percent}%
                   {remaining > 0
-                    ? ` · faltan ${formatCents(remaining)}`
+                    ? ` · faltan ${formatCents(remaining, settings.currency)}`
                     : " · completada"}
                 </p>
               </li>

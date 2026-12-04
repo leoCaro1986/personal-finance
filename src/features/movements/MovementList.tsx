@@ -1,3 +1,4 @@
+import { useSettings } from "../settings/SettingsContext";
 import { formatDate } from "../../lib/date";
 import { formatCents } from "../../lib/money";
 import type { Movement } from "../../types/movement";
@@ -14,6 +15,8 @@ export function MovementList({
   onDelete,
   emptyMessage = "Todavía no hay movimientos. Cargá el primero con el formulario.",
 }: MovementListProps) {
+  const { settings } = useSettings();
+
   if (movements.length === 0) {
     return <p className="empty-state">{emptyMessage}</p>;
   }
@@ -37,7 +40,8 @@ export function MovementList({
           <span
             className={`movement-item__amount movement-item__amount--${movement.kind}`}
           >
-            {movementKindSigns[movement.kind]} {formatCents(movement.amount_cents)}
+            {movementKindSigns[movement.kind]}{" "}
+            {formatCents(movement.amount_cents, settings.currency)}
           </span>
 
           <button

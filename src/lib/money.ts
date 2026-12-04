@@ -1,15 +1,22 @@
-const CURRENCY = "ARS";
+const formatters = new Map<string, Intl.NumberFormat>();
 
-const currencyFormatter = new Intl.NumberFormat("es-AR", {
-  style: "currency",
-  currency: CURRENCY,
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+function currencyFormatter(currency: string): Intl.NumberFormat {
+  let formatter = formatters.get(currency);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat("es-AR", {
+      style: "currency",
+      currency,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    formatters.set(currency, formatter);
+  }
+  return formatter;
+}
 
 /** Renders integer cents as a currency string, e.g. 125050 -> "$ 1.250,50". */
-export function formatCents(cents: number): string {
-  return currencyFormatter.format(cents / 100);
+export function formatCents(cents: number, currency = "ARS"): string {
+  return currencyFormatter(currency).format(cents / 100);
 }
 
 /**

@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 import type { Movement, NewMovementInput } from "../types/movement";
 import type { NewSavingsGoalInput, SavingsGoal } from "../types/savingsGoal";
+import type { AppSettings } from "../types/settings";
 
 export function listMovements(): Promise<Movement[]> {
   return invoke<Movement[]>("list_movements");
@@ -27,4 +28,12 @@ export function createSavingsGoal(
 
 export function deleteSavingsGoal(id: number): Promise<boolean> {
   return invoke<boolean>("delete_savings_goal", { id });
+}
+
+export function getSettings(): Promise<AppSettings> {
+  return invoke<AppSettings>("get_settings");
+}
+
+export function updateSettings(input: AppSettings): Promise<AppSettings> {
+  return invoke<AppSettings>("update_settings", { input });
 }
