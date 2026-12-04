@@ -30,7 +30,9 @@ Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this
 - T3 — App shell and visual identity: layout, navigation, theme tokens.
 - T4 — Movements UI: form, list, running balance.
 - T5 — Savings goals.
-- T6 — Historical charts and month-over-month comparison.
+- T6 — Historical charts: month filter + 6-month grouped bar chart (income/expense/saving).
+  [DONE, inline] Evidence: 3 new vitest tests for monthly aggregation; 11 frontend tests green; build green.
+  Percentage month-over-month deltas remain optional follow-up.
 - T7 — Family profiles.
 - T8 — Packaging: NSIS installer, WebView2 mode, optional portable data folder.
 
@@ -59,3 +61,7 @@ Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this
   Decision: live amount mask (dot thousands, comma decimals, max two decimals). The UI converts the typed
   value to integer cents and Rust receives `amount_cents: i64`, removing separator ambiguity. Frontend test
   runner added (`vitest`, 8 tests); Rust suite 8 tests. Build green.
+- L12 — USER (verbatim): "Perfecto, continua"
+  Implemented month filter (native month input + prev/next) affecting summary and list, plus a 6-month
+  grouped bar chart highlighting the selected month. Aggregation is client-side in `monthlyTotals` (covered
+  by 3 vitest tests). Adding a movement switches the filter to that movement's month.
