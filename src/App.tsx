@@ -12,6 +12,7 @@ import { MonthlyTrendChart } from "./features/movements/MonthlyTrendChart";
 import { SummaryCards } from "./features/movements/SummaryCards";
 import { buildMonthlyTotals } from "./features/movements/monthlyTotals";
 import { useMovements } from "./features/movements/useMovements";
+import { YearSummaryCard } from "./features/reports/YearSummaryCard";
 import { SavingsGoalsPanel } from "./features/savings/SavingsGoalsPanel";
 import { useSavingsGoals } from "./features/savings/useSavingsGoals";
 import {
@@ -71,6 +72,12 @@ function FinanceApp() {
     [memberMovements, selectedMonth],
   );
 
+  const selectedYear = selectedMonth.slice(0, 4);
+
+  const handleYearChange = useCallback((year: string) => {
+    setSelectedMonth(`${year}-01`);
+  }, []);
+
   const handleAddMovement = useCallback(
     async (input: NewMovementInput) => {
       await addMovement(input);
@@ -128,6 +135,12 @@ function FinanceApp() {
           selectedMonth={selectedMonth}
         />
       </section>
+
+      <YearSummaryCard
+        year={selectedYear}
+        movements={memberMovements}
+        onYearChange={handleYearChange}
+      />
 
       <div className="app__grid">
         <section className="card">

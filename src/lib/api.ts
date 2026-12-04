@@ -56,6 +56,10 @@ export function exportBackup(path: string): Promise<BackupSummary> {
   return invoke<BackupSummary>("export_backup", { path });
 }
 
+export function exportYearCsv(year: string, path: string): Promise<number> {
+  return invoke<number>("export_year_csv", { year, path });
+}
+
 export function importBackup(path: string): Promise<BackupSummary> {
   return invoke<BackupSummary>("import_backup", { path });
 }
