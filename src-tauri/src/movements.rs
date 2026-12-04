@@ -2,7 +2,7 @@ use rusqlite::types::Type;
 use rusqlite::{params, Connection, Row};
 use serde::{Deserialize, Serialize};
 
-use crate::money::parse_amount_to_cents;
+use crate::money::validate_amount_cents;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -42,12 +42,12 @@ pub struct Movement {
     pub created_at: String,
 }
 
-/// Raw input coming from the UI. Amounts arrive as text so the Rust layer
-/// is the single source of truth for parsing and validation.
+/// Raw input coming from the UI. The amount arrives already converted to
+/// integer cents by the presentation layer.
 #[derive(Debug, Deserialize)]
 pub struct NewMovement {
     pub kind: String,
-    pub amount: String,
+    pub amount_cents: i64,
     pub category: String,
     pub occurred_on: String,
     #[serde(default)]
@@ -67,7 +67,7 @@ impl NewMovement {
     pub fn validate(&self) -> Result<ValidatedMovement, String> {
         let kind =
             MovementKind::parse(&self.kind).ok_or_else(|| "unknown movement kind".to_string())?;
-        let amount_cents = parse_amount_to_cents(&self.amount)?;
+        let amount_cents = validate_amount_cents(self.amount_cents)?;
 
         let category = self.category.trim().to_string();
         if category.is_empty() {
@@ -174,7 +174,7 @@ mod tests {
     fn sample() -> NewMovement {
         NewMovement {
             kind: "expense".to_string(),
-            amount: "1250,50".to_string(),
+            amount_cents: 125_050,
             category: "  Supermercado  ".to_string(),
             occurred_on: "2026-12-04".to_string(),
             note: "  compra semanal  ".to_string(),
