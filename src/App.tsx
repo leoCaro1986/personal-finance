@@ -23,6 +23,16 @@ import { SettingsPanel } from "./features/settings/SettingsPanel";
 import type { NewMovementInput } from "./types/movement";
 import "./App.css";
 
+type TabId = "movements" | "summary" | "goals" | "family" | "settings";
+
+const TABS: Array<{ id: TabId; label: string }> = [
+  { id: "movements", label: "Movimientos" },
+  { id: "summary", label: "Resumen" },
+  { id: "goals", label: "Metas" },
+  { id: "family", label: "Familia" },
+  { id: "settings", label: "Ajustes" },
+];
+
 function FinanceApp() {
   const {
     movements,
@@ -46,6 +56,7 @@ function FinanceApp() {
   } = useMembers();
   const { reload: reloadSettings } = useSettings();
 
+  const [activeTab, setActiveTab] = useState<TabId>("movements");
   const [selectedMonth, setSelectedMonth] = useState(currentMonthKey);
   const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null);
 
@@ -108,6 +119,9 @@ function FinanceApp() {
     ]);
   }, [refreshMovements, refreshGoals, refreshMembers, reloadSettings]);
 
+  const showPeriodControls =
+    activeTab === "movements" || activeTab === "summary";
+
   return (
     <main className="app">
       <header className="app__header">
@@ -116,89 +130,121 @@ function FinanceApp() {
           <h1 className="app__title">Tu dinero, claro</h1>
         </div>
 
-        <div className="header-controls">
-          <MemberFilter
-            members={members}
-            value={selectedMemberId}
-            onChange={setSelectedMemberId}
-          />
-          <MonthNavigator value={selectedMonth} onChange={setSelectedMonth} />
-        </div>
+        {showPeriodControls ? (
+          <div className="header-controls">
+            <MemberFilter
+              members={members}
+              value={selectedMemberId}
+              onChange={setSelectedMemberId}
+            />
+            <MonthNavigator value={selectedMonth} onChange={setSelectedMonth} />
+          </div>
+        ) : null}
       </header>
 
-      <SummaryCards movements={visibleMovements} />
+      <nav className="tabs" aria-label="Secciones">
+        {TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            className={`tab${activeTab === tab.id ? " is-active" : ""}`}
+            aria-current={activeTab === tab.id ? "page" : undefined}
+            onClick={() => setActiveTab(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </nav>
 
-      <section className="card">
-        <h2 className="card__title">Evolución de los últimos 6 meses</h2>
-        <MonthlyTrendChart
-          series={monthlySeries}
-          selectedMonth={selectedMonth}
-        />
-      </section>
+      {activeTab === "movements" ? (
+        <>
+          <SummaryCards movements={visibleMovements} />
 
-      <YearSummaryCard
-        year={selectedYear}
-        movements={memberMovements}
-        onYearChange={handleYearChange}
-      />
+          <div className="app__grid">
+            <section className="card">
+              <h2 className="card__title">Nuevo movimiento</h2>
+              <MovementForm
+                goals={goals}
+                members={members}
+                onSubmit={handleAddMovement}
+              />
+            </section>
 
-      <div className="app__grid">
+            <section className="card movements-card">
+              <h2 className="card__title">
+                Movimientos de {formatMonthLabel(selectedMonth)}
+              </h2>
+              {isLoading ? (
+                <p className="empty-state">Cargando movimientos...</p>
+              ) : (
+                <MovementList
+                  movements={visibleMovements}
+                  members={members}
+                  onDelete={removeMovement}
+                  emptyMessage={`No hay movimientos en ${formatMonthLabel(
+                    selectedMonth,
+                  )}.`}
+                />
+              )}
+              {error ? <p className="form-error">{error}</p> : null}
+            </section>
+          </div>
+        </>
+      ) : null}
+
+      {activeTab === "summary" ? (
+        <>
+          <section className="card">
+            <h2 className="card__title">Evolución de los últimos 6 meses</h2>
+            <MonthlyTrendChart
+              series={monthlySeries}
+              selectedMonth={selectedMonth}
+            />
+          </section>
+
+          <YearSummaryCard
+            year={selectedYear}
+            movements={memberMovements}
+            onYearChange={handleYearChange}
+          />
+        </>
+      ) : null}
+
+      {activeTab === "goals" ? (
         <section className="card">
-          <h2 className="card__title">Nuevo movimiento</h2>
-          <MovementForm
+          <h2 className="card__title">Metas de ahorro</h2>
+          <SavingsGoalsPanel
             goals={goals}
-            members={members}
-            onSubmit={handleAddMovement}
+            onCreate={addGoal}
+            onDelete={removeGoal}
           />
         </section>
+      ) : null}
 
+      {activeTab === "family" ? (
         <section className="card">
-          <h2 className="card__title">
-            Movimientos de {formatMonthLabel(selectedMonth)}
-          </h2>
-          {isLoading ? (
-            <p className="empty-state">Cargando movimientos...</p>
-          ) : (
-            <MovementList
-              movements={visibleMovements}
-              members={members}
-              onDelete={removeMovement}
-              emptyMessage={`No hay movimientos en ${formatMonthLabel(
-                selectedMonth,
-              )}.`}
-            />
-          )}
-          {error ? <p className="form-error">{error}</p> : null}
+          <h2 className="card__title">Miembros de la familia</h2>
+          <MembersPanel
+            members={members}
+            onCreate={addMember}
+            onDelete={handleRemoveMember}
+          />
         </section>
-      </div>
+      ) : null}
 
-      <section className="card">
-        <h2 className="card__title">Metas de ahorro</h2>
-        <SavingsGoalsPanel
-          goals={goals}
-          onCreate={addGoal}
-          onDelete={removeGoal}
-        />
-      </section>
+      {activeTab === "settings" ? (
+        <>
+          <section className="card">
+            <h2 className="card__title">Ajustes</h2>
+            <SettingsPanel />
+          </section>
 
-      <section className="card">
-        <h2 className="card__title">Miembros de la familia</h2>
-        <MembersPanel
-          members={members}
-          onCreate={addMember}
-          onDelete={handleRemoveMember}
-        />
-      </section>
-
-      <section className="card">
-        <h2 className="card__title">Respaldo</h2>
-        <BackupPanel onRestored={handleRestored} />
-      </section>
-
-      <section className="card">
-        <h2 className="card__title">Ajustes</h2>
-        <SettingsPanel />
-      </section>
+          <section className="card">
+            <h2 className="card__title">Respaldo</h2>
+            <BackupPanel onRestored={handleRestored} />
+          </section>
+        </>
+      ) : null}
     </main>
   );
 }
