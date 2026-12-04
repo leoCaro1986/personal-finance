@@ -1,5 +1,6 @@
 use tauri::State;
 
+use crate::backup::{self, BackupSummary};
 use crate::movements::{self, Movement, NewMovement};
 use crate::savings_goals::{self, NewSavingsGoal, SavingsGoal};
 use crate::settings::{self, AppSettings};
@@ -83,4 +84,22 @@ pub fn update_settings(
         .lock()
         .map_err(|_| "database lock poisoned".to_string())?;
     settings::save(&connection, &input)
+}
+
+#[tauri::command]
+pub fn export_backup(state: State<'_, AppState>, path: String) -> Result<BackupSummary, String> {
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    backup::export_to_file(&connection, std::path::Path::new(&path))
+}
+
+#[tauri::command]
+pub fn import_backup(state: State<'_, AppState>, path: String) -> Result<BackupSummary, String> {
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    backup::import_from_file(&connection, std::path::Path::new(&path))
 }

@@ -1,3 +1,4 @@
+mod backup;
 mod commands;
 mod db;
 mod money;
@@ -17,6 +18,7 @@ pub struct AppState {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
@@ -36,6 +38,8 @@ pub fn run() {
             commands::delete_savings_goal,
             commands::get_settings,
             commands::update_settings,
+            commands::export_backup,
+            commands::import_backup,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
