@@ -12,6 +12,7 @@ import { MonthlyTrendChart } from "./features/movements/MonthlyTrendChart";
 import { SummaryCards } from "./features/movements/SummaryCards";
 import { buildMonthlyTotals } from "./features/movements/monthlyTotals";
 import { useMovements } from "./features/movements/useMovements";
+import { CategoryBreakdownCard } from "./features/reports/CategoryBreakdownCard";
 import { YearSummaryCard } from "./features/reports/YearSummaryCard";
 import { SavingsGoalsPanel } from "./features/savings/SavingsGoalsPanel";
 import { useSavingsGoals } from "./features/savings/useSavingsGoals";
@@ -201,6 +202,12 @@ function FinanceApp() {
               selectedMonth={selectedMonth}
             />
           </section>
+
+          <CategoryBreakdownCard
+            movements={memberMovements}
+            selectedMonth={selectedMonth}
+            selectedYear={selectedYear}
+          />
 
           <YearSummaryCard
             year={selectedYear}

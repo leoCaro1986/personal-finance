@@ -580,6 +580,109 @@ p {
   color: var(--muted);
 }
 
+.breakdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.breakdown-header .card__title {
+  margin-bottom: 0;
+}
+
+.breakdown-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip-group {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-soft);
+}
+
+.chip {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.chip:hover {
+  color: var(--text);
+}
+
+.chip.is-active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.breakdown-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.breakdown-row__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.breakdown-row__label {
+  font-weight: 600;
+}
+
+.breakdown-row__amount {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.breakdown-row__bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+}
+
+.breakdown-row__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.breakdown-row__fill--expense {
+  background: var(--expense);
+}
+
+.breakdown-row__fill--income {
+  background: var(--income);
+}
+
+.breakdown-row__fill--saving {
+  background: var(--saving);
+}
+
 .year-header {
   display: flex;
   align-items: center;
@@ -822,6 +925,11 @@ p {
 
   .member-form {
     grid-template-columns: 1fr;
+  }
+
+  .breakdown-header {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .year-header {
