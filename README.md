@@ -14,6 +14,7 @@ in a local SQLite database inside your Windows profile.
 
 ## Features
 
+- Tabbed navigation keeps daily entry (**Movimientos**) separate from analysis, goals, family and settings.
 - Income, expense and saving movements with categories, dates, notes and member attribution.
 - Monthly filter with a 6-month trend chart (income / expenses / savings).
 - Annual accounting summary: 12-month table, yearly totals and one-click CSV export for Excel.

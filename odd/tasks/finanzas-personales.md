@@ -50,6 +50,9 @@ Excel-friendly exports for the previous year. Savings goals keep their progress 
 - T10 — Annual history: year summary card with a 12-month table, yearly totals and CSV export for Excel.
   [DONE, inline] Evidence: 23 Rust tests (CSV builder, year filter, BOM/headers); 11 frontend tests; build
   green. No data is deleted or reset.
+- T11 — Navigation shell: top tabs (Movimientos, Resumen, Metas, Familia, Ajustes) with the entry form
+  first on the home tab and period controls only where relevant.
+  [DONE, inline] Evidence: 11 frontend tests and build green; screenshot regenerated with demo data.
 - T8 — Packaging: NSIS installer, WebView2 mode, optional portable data folder.
   [PARTIAL, inline] NSIS installer built: `src-tauri/target/release/bundle/nsis/Finanzas_0.1.0_x64-setup.exe`
   (2.20 MiB). WebView2 uses the Windows 10/11 bundled runtime by default. Portable data folder still pending.
@@ -110,3 +113,7 @@ Excel-friendly exports for the previous year. Savings goals keep their progress 
   Implemented the annual summary + Excel CSV export (non-destructive). README rewritten in English with
   features, architecture, data location, build steps and a demo-data screenshot at `docs/screenshots/`.
   Screenshot generated through a Vite `MOCK=1` alias with in-memory demo data; real data was never used.
+- L19 — USER (verbatim): "Perfecto, ahora me parece que estamos dejando mucho scroll y hay funcionalidades que no son el foco como lo son llenar los gastos y ingresos, propongo tener otras pestañas o botones que nos lleven a las otras funcionalidades o me gustaría que me digas que te parece o que otra opción ves viable" / "me gusta tu alternativa"
+  Chose top tabs over a sidebar. Restructured the UI into Movimientos (home: month summary + form + list),
+  Resumen (chart + annual report + CSV), Metas, Familia and Ajustes (settings + backup). Period controls only
+  show on Movimientos/Resumen. Demo screenshot regenerated.
