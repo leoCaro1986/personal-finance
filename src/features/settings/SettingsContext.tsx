@@ -16,6 +16,7 @@ const DEFAULT_SETTINGS: AppSettings = { theme: "dark", currency: "ARS" };
 interface SettingsContextValue {
   settings: AppSettings;
   isLoading: boolean;
+  reload: () => Promise<void>;
   updateSettings: (changes: Partial<AppSettings>) => Promise<void>;
 }
 
@@ -50,6 +51,14 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.theme = settings.theme;
   }, [settings.theme]);
 
+  const reload = useCallback(async () => {
+    try {
+      setSettings(await getSettings());
+    } catch (cause) {
+      console.error(cause);
+    }
+  }, []);
+
   const updateSettings = useCallback(
     async (changes: Partial<AppSettings>) => {
       const next = { ...settings, ...changes };
@@ -64,8 +73,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ settings, isLoading, updateSettings }),
-    [settings, isLoading, updateSettings],
+    () => ({ settings, isLoading, reload, updateSettings }),
+    [settings, isLoading, reload, updateSettings],
   );
 
   return (

@@ -10,14 +10,25 @@ import { buildMonthlyTotals } from "./features/movements/monthlyTotals";
 import { useMovements } from "./features/movements/useMovements";
 import { SavingsGoalsPanel } from "./features/savings/SavingsGoalsPanel";
 import { useSavingsGoals } from "./features/savings/useSavingsGoals";
-import { SettingsProvider } from "./features/settings/SettingsContext";
+import { BackupPanel } from "./features/backup/BackupPanel";
+import {
+  SettingsProvider,
+  useSettings,
+} from "./features/settings/SettingsContext";
 import { SettingsPanel } from "./features/settings/SettingsPanel";
 import type { NewMovementInput } from "./types/movement";
 import "./App.css";
 
 function FinanceApp() {
-  const { movements, isLoading, error, addMovement, removeMovement } =
-    useMovements();
+  const {
+    movements,
+    isLoading,
+    error,
+    refresh: refreshMovements,
+    addMovement,
+    removeMovement,
+  } = useMovements();
+  const { reload: reloadSettings } = useSettings();
   const {
     goals,
     addGoal,
@@ -47,6 +58,10 @@ function FinanceApp() {
     },
     [addMovement, refreshGoals],
   );
+
+  const handleRestored = useCallback(async () => {
+    await Promise.all([refreshMovements(), refreshGoals(), reloadSettings()]);
+  }, [refreshMovements, refreshGoals, reloadSettings]);
 
   return (
     <main className="app">
@@ -101,6 +116,11 @@ function FinanceApp() {
           onCreate={addGoal}
           onDelete={removeGoal}
         />
+      </section>
+
+      <section className="card">
+        <h2 className="card__title">Respaldo</h2>
+        <BackupPanel onRestored={handleRestored} />
       </section>
 
       <section className="card">

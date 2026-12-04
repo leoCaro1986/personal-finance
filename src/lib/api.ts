@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
+import type { BackupSummary } from "../types/backup";
 import type { Movement, NewMovementInput } from "../types/movement";
 import type { NewSavingsGoalInput, SavingsGoal } from "../types/savingsGoal";
 import type { AppSettings } from "../types/settings";
@@ -36,4 +37,12 @@ export function getSettings(): Promise<AppSettings> {
 
 export function updateSettings(input: AppSettings): Promise<AppSettings> {
   return invoke<AppSettings>("update_settings", { input });
+}
+
+export function exportBackup(path: string): Promise<BackupSummary> {
+  return invoke<BackupSummary>("export_backup", { path });
+}
+
+export function importBackup(path: string): Promise<BackupSummary> {
+  return invoke<BackupSummary>("import_backup", { path });
 }

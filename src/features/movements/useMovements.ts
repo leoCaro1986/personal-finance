@@ -7,6 +7,7 @@ interface MovementsState {
   movements: Movement[];
   isLoading: boolean;
   error: string | null;
+  refresh: () => Promise<void>;
   addMovement: (input: NewMovementInput) => Promise<void>;
   removeMovement: (id: number) => Promise<void>;
 }
@@ -49,5 +50,5 @@ export function useMovements(): MovementsState {
     [refresh],
   );
 
-  return { movements, isLoading, error, addMovement, removeMovement };
+  return { movements, isLoading, error, refresh, addMovement, removeMovement };
 }
