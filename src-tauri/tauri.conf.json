@@ -12,9 +12,11 @@
   "app": {
     "windows": [
       {
-        "title": "finanzas-app",
-        "width": 800,
-        "height": 600
+        "title": "Finanzas",
+        "width": 1080,
+        "height": 740,
+        "minWidth": 920,
+        "minHeight": 620
       }
     ],
     "security": {

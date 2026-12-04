@@ -1,0 +1,56 @@
+import { formatDate } from "../../lib/date";
+import { formatCents } from "../../lib/money";
+import type { Movement } from "../../types/movement";
+import { movementKindLabels, movementKindSigns } from "./movementMeta";
+
+interface MovementListProps {
+  movements: Movement[];
+  onDelete: (id: number) => Promise<void>;
+}
+
+export function MovementList({ movements, onDelete }: MovementListProps) {
+  if (movements.length === 0) {
+    return (
+      <p className="empty-state">
+        Todavía no hay movimientos. Cargá el primero con el formulario.
+      </p>
+    );
+  }
+
+  return (
+    <ul className="movement-list">
+      {movements.map((movement) => (
+        <li key={movement.id} className="movement-item">
+          <span className={`kind-badge kind-badge--${movement.kind}`}>
+            {movementKindLabels[movement.kind]}
+          </span>
+
+          <div className="movement-item__body">
+            <p className="movement-item__category">{movement.category}</p>
+            <p className="movement-item__meta">
+              {formatDate(movement.occurred_on)}
+              {movement.note ? ` · ${movement.note}` : ""}
+            </p>
+          </div>
+
+          <span
+            className={`movement-item__amount movement-item__amount--${movement.kind}`}
+          >
+            {movementKindSigns[movement.kind]} {formatCents(movement.amount_cents)}
+          </span>
+
+          <button
+            className="icon-button"
+            type="button"
+            aria-label={`Eliminar ${movement.category}`}
+            onClick={() => {
+              void onDelete(movement.id);
+            }}
+          >
+            ×
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
