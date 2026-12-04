@@ -39,6 +39,9 @@ Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this
   [DONE, inline] Evidence: 3 new vitest tests for monthly aggregation; 11 frontend tests green; build green.
   Percentage month-over-month deltas remain optional follow-up.
 - T7 — Family profiles.
+- T9 — Backup and restore: export every table to a JSON file and restore it atomically.
+  [DONE, inline] Evidence: 18 Rust tests (snapshot/restore roundtrip, version rejection); 11 frontend tests;
+  build green; installer 2.27 MiB.
 - T8 — Packaging: NSIS installer, WebView2 mode, optional portable data folder.
   [PARTIAL, inline] NSIS installer built: `src-tauri/target/release/bundle/nsis/Finanzas_0.1.0_x64-setup.exe`
   (2.20 MiB). WebView2 uses the Windows 10/11 bundled runtime by default. Portable data folder still pending.
@@ -87,3 +90,7 @@ Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this
   (themes dark/light, supported currencies). A React `SettingsProvider` applies the theme to `<html>` and
   exposes the currency to every money formatter. UI copy stays Spanish; identifiers English. Installer rebuilt
   at 2.20 MiB.
+- L16 — USER (verbatim): "Dale"
+  Chose backups/export. Added the official dialog plugin, a `backup` module (snapshot + atomic restore inside
+  one transaction, version guard) and a Respaldo panel with native save/open dialogs. Restoring refreshes
+  movements, goals and settings. Installer rebuilt at 2.27 MiB.
