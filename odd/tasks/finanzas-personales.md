@@ -28,7 +28,9 @@ Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this
 - T2 — SQLite persistence: movements schema (type, amount, category, date, note) + insert/list/delete.
   [DONE, inline] Evidence: 10 Rust tests pass (money parsing + CRUD on in-memory SQLite); `npm run build` OK;
   `cargo test` OK.
-- T3 — App shell and visual identity: layout, navigation, theme tokens.
+- T3 — Customization: dark/light theme and configurable currency, persisted in the database.
+  [DONE, inline] Evidence: 16 Rust tests (settings defaults, roundtrip, validation); 11 frontend tests; build green.
+  Installer rebuilt with the feature.
 - T4 — Movements UI: form, list, running balance.
 - T5 — Savings goals: create/delete goals, link saving movements to a goal, track progress.
   [DONE, inline] Evidence: 13 Rust tests (goal CRUD, linked savings, unlink on delete, legacy-DB migration),
@@ -80,3 +82,8 @@ Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this
   Chose T8. Set `productName` to "Finanzas" and bundle targets to NSIS. Release build succeeded (4m27s) and
   produced `Finanzas_0.1.0_x64-setup.exe` (2.20 MiB) plus a 6.13 MiB standalone binary. Installer is unsigned;
   SmartScreen may warn for recipients. Regenerate with `npm run tauri build`.
+- L15 — USER (verbatim): "Dale, continua"
+  Implemented T3: `settings` key-value table, `get_settings`/`update_settings` commands with validation
+  (themes dark/light, supported currencies). A React `SettingsProvider` applies the theme to `<html>` and
+  exposes the currency to every money formatter. UI copy stays Spanish; identifiers English. Installer rebuilt
+  at 2.20 MiB.
