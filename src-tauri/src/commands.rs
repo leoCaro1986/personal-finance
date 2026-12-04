@@ -1,6 +1,7 @@
 use tauri::State;
 
 use crate::movements::{self, Movement, NewMovement};
+use crate::savings_goals::{self, NewSavingsGoal, SavingsGoal};
 use crate::AppState;
 
 #[tauri::command]
@@ -29,4 +30,35 @@ pub fn delete_movement(state: State<'_, AppState>, id: i64) -> Result<bool, Stri
         .lock()
         .map_err(|_| "database lock poisoned".to_string())?;
     movements::delete(&connection, id).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn create_savings_goal(
+    state: State<'_, AppState>,
+    input: NewSavingsGoal,
+) -> Result<SavingsGoal, String> {
+    let validated = input.validate()?;
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    savings_goals::insert(&connection, &validated).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn list_savings_goals(state: State<'_, AppState>) -> Result<Vec<SavingsGoal>, String> {
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    savings_goals::list(&connection).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn delete_savings_goal(state: State<'_, AppState>, id: i64) -> Result<bool, String> {
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    savings_goals::delete(&connection, id).map_err(|error| error.to_string())
 }

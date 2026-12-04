@@ -2,6 +2,7 @@ mod commands;
 mod db;
 mod money;
 mod movements;
+mod savings_goals;
 
 use std::sync::Mutex;
 
@@ -29,6 +30,9 @@ pub fn run() {
             commands::create_movement,
             commands::list_movements,
             commands::delete_movement,
+            commands::create_savings_goal,
+            commands::list_savings_goals,
+            commands::delete_savings_goal,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
