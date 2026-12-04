@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::money::validate_amount_cents;
 
 const SELECT_COLUMNS: &str =
-    "id, kind, amount_cents, category, occurred_on, note, goal_id, created_at";
+    "id, kind, amount_cents, category, occurred_on, note, goal_id, member_id, created_at";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -43,6 +43,7 @@ pub struct Movement {
     pub occurred_on: String,
     pub note: String,
     pub goal_id: Option<i64>,
+    pub member_id: Option<i64>,
     pub created_at: String,
 }
 
@@ -58,6 +59,8 @@ pub struct NewMovement {
     pub note: String,
     #[serde(default)]
     pub goal_id: Option<i64>,
+    #[serde(default)]
+    pub member_id: Option<i64>,
 }
 
 #[derive(Debug)]
@@ -68,6 +71,7 @@ pub struct ValidatedMovement {
     pub occurred_on: String,
     pub note: String,
     pub goal_id: Option<i64>,
+    pub member_id: Option<i64>,
 }
 
 impl NewMovement {
@@ -97,21 +101,23 @@ impl NewMovement {
             occurred_on,
             note: self.note.trim().to_string(),
             goal_id: self.goal_id,
+            member_id: self.member_id,
         })
     }
 }
 
 pub fn insert(connection: &Connection, movement: &ValidatedMovement) -> rusqlite::Result<Movement> {
     connection.execute(
-        "INSERT INTO movements (kind, amount_cents, category, occurred_on, note, goal_id)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        "INSERT INTO movements (kind, amount_cents, category, occurred_on, note, goal_id, member_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
         params![
             movement.kind.as_str(),
             movement.amount_cents,
             movement.category,
             movement.occurred_on,
             movement.note,
-            movement.goal_id
+            movement.goal_id,
+            movement.member_id
         ],
     )?;
 
@@ -163,7 +169,8 @@ fn map_row(row: &Row<'_>) -> rusqlite::Result<Movement> {
         occurred_on: row.get(4)?,
         note: row.get(5)?,
         goal_id: row.get(6)?,
-        created_at: row.get(7)?,
+        member_id: row.get(7)?,
+        created_at: row.get(8)?,
     })
 }
 
@@ -191,6 +198,7 @@ mod tests {
             occurred_on: "2026-12-04".to_string(),
             note: "  compra semanal  ".to_string(),
             goal_id: None,
+            member_id: None,
         }
     }
 
@@ -203,6 +211,7 @@ mod tests {
         assert_eq!(created.amount_cents, 125_050);
         assert_eq!(created.category, "Supermercado");
         assert_eq!(created.goal_id, None);
+        assert_eq!(created.member_id, None);
 
         let stored = list(&connection).expect("list");
         assert_eq!(stored.len(), 1);

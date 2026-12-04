@@ -8,6 +8,12 @@ CREATE TABLE IF NOT EXISTS settings (
     value  TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS members (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT    NOT NULL,
+    created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS savings_goals (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     name          TEXT    NOT NULL,
@@ -23,6 +29,7 @@ CREATE TABLE IF NOT EXISTS movements (
     occurred_on   TEXT    NOT NULL,
     note          TEXT    NOT NULL DEFAULT '',
     goal_id       INTEGER REFERENCES savings_goals (id),
+    member_id     INTEGER REFERENCES members (id),
     created_at    TEXT    NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -48,30 +55,43 @@ pub fn open_in_memory() -> rusqlite::Result<Connection> {
 fn configure(connection: &Connection) -> rusqlite::Result<()> {
     connection.pragma_update(None, "foreign_keys", "ON")?;
     connection.execute_batch(SCHEMA)?;
-    ensure_movement_goal_column(connection)?;
+    ensure_column(
+        connection,
+        "movements",
+        "goal_id",
+        "goal_id INTEGER REFERENCES savings_goals (id)",
+    )?;
+    ensure_column(
+        connection,
+        "movements",
+        "member_id",
+        "member_id INTEGER REFERENCES members (id)",
+    )?;
     Ok(())
 }
 
-/// Databases created before savings goals existed need the nullable column
-/// added. Existing rows keep working because the column defaults to NULL.
-fn ensure_movement_goal_column(connection: &Connection) -> rusqlite::Result<()> {
-    let has_goal_column = {
-        let mut statement = connection.prepare("PRAGMA table_info(movements)")?;
+/// Adds a nullable column to an existing table when an older database does not
+/// have it yet. Existing rows keep working because the column defaults to NULL.
+fn ensure_column(
+    connection: &Connection,
+    table: &str,
+    column: &str,
+    definition: &str,
+) -> rusqlite::Result<()> {
+    let already_exists = {
+        let mut statement = connection.prepare(&format!("PRAGMA table_info({table})"))?;
         let columns = statement.query_map([], |row| row.get::<_, String>(1))?;
         let mut found = false;
-        for column in columns {
-            if column? == "goal_id" {
+        for name in columns {
+            if name? == column {
                 found = true;
             }
         }
         found
     };
 
-    if !has_goal_column {
-        connection.execute(
-            "ALTER TABLE movements ADD COLUMN goal_id INTEGER REFERENCES savings_goals (id)",
-            [],
-        )?;
+    if !already_exists {
+        connection.execute(&format!("ALTER TABLE {table} ADD COLUMN {definition}"), [])?;
     }
 
     Ok(())
@@ -82,7 +102,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn migrates_a_database_created_before_savings_goals() {
+    fn migrates_a_database_created_before_goals_and_members() {
         let connection = Connection::open_in_memory().expect("in-memory database");
         connection
             .execute_batch(
@@ -110,5 +130,6 @@ mod tests {
             .collect();
 
         assert!(columns.iter().any(|column| column == "goal_id"));
+        assert!(columns.iter().any(|column| column == "member_id"));
     }
 }

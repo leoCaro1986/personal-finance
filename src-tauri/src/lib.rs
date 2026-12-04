@@ -1,6 +1,7 @@
 mod backup;
 mod commands;
 mod db;
+mod members;
 mod money;
 mod movements;
 mod savings_goals;
@@ -38,6 +39,9 @@ pub fn run() {
             commands::delete_savings_goal,
             commands::get_settings,
             commands::update_settings,
+            commands::create_member,
+            commands::list_members,
+            commands::delete_member,
             commands::export_backup,
             commands::import_backup,
         ])

@@ -9,6 +9,13 @@ use crate::settings::AppSettings;
 const BACKUP_VERSION: u32 = 1;
 
 #[derive(Debug, Serialize, Deserialize)]
+pub struct MemberRecord {
+    pub id: i64,
+    pub name: String,
+    pub created_at: String,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
 pub struct GoalRecord {
     pub id: i64,
     pub name: String,
@@ -25,6 +32,8 @@ pub struct MovementRecord {
     pub occurred_on: String,
     pub note: String,
     pub goal_id: Option<i64>,
+    #[serde(default)]
+    pub member_id: Option<i64>,
     pub created_at: String,
 }
 
@@ -33,12 +42,15 @@ pub struct Backup {
     pub version: u32,
     pub exported_at: String,
     pub settings: AppSettings,
+    #[serde(default)]
+    pub members: Vec<MemberRecord>,
     pub goals: Vec<GoalRecord>,
     pub movements: Vec<MovementRecord>,
 }
 
 #[derive(Debug, Serialize)]
 pub struct BackupSummary {
+    pub members: usize,
     pub goals: usize,
     pub movements: usize,
 }
@@ -48,6 +60,19 @@ pub fn snapshot(connection: &Connection) -> rusqlite::Result<Backup> {
     let exported_at: String =
         connection.query_row("SELECT datetime('now')", [], |row| row.get(0))?;
     let settings = crate::settings::load(connection).unwrap_or_default();
+
+    let members = {
+        let mut statement =
+            connection.prepare("SELECT id, name, created_at FROM members ORDER BY id")?;
+        let rows = statement.query_map([], |row| {
+            Ok(MemberRecord {
+                id: row.get(0)?,
+                name: row.get(1)?,
+                created_at: row.get(2)?,
+            })
+        })?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()?
+    };
 
     let goals = {
         let mut statement = connection
@@ -65,7 +90,7 @@ pub fn snapshot(connection: &Connection) -> rusqlite::Result<Backup> {
 
     let movements = {
         let mut statement = connection.prepare(
-            "SELECT id, kind, amount_cents, category, occurred_on, note, goal_id, created_at
+            "SELECT id, kind, amount_cents, category, occurred_on, note, goal_id, member_id, created_at
              FROM movements ORDER BY id",
         )?;
         let rows = statement.query_map([], |row| {
@@ -77,7 +102,8 @@ pub fn snapshot(connection: &Connection) -> rusqlite::Result<Backup> {
                 occurred_on: row.get(4)?,
                 note: row.get(5)?,
                 goal_id: row.get(6)?,
-                created_at: row.get(7)?,
+                member_id: row.get(7)?,
+                created_at: row.get(8)?,
             })
         })?;
         rows.collect::<rusqlite::Result<Vec<_>>>()?
@@ -87,6 +113,7 @@ pub fn snapshot(connection: &Connection) -> rusqlite::Result<Backup> {
         version: BACKUP_VERSION,
         exported_at,
         settings,
+        members,
         goals,
         movements,
     })
@@ -98,6 +125,7 @@ pub fn export_to_file(connection: &Connection, path: &Path) -> Result<BackupSumm
     fs::write(path, json).map_err(|error| error.to_string())?;
 
     Ok(BackupSummary {
+        members: backup.members.len(),
         goals: backup.goals.len(),
         movements: backup.movements.len(),
     })
@@ -127,10 +155,22 @@ pub fn restore(connection: &Connection, backup: &Backup) -> Result<BackupSummary
         .execute("DELETE FROM savings_goals", [])
         .map_err(|error| error.to_string())?;
     transaction
+        .execute("DELETE FROM members", [])
+        .map_err(|error| error.to_string())?;
+    transaction
         .execute("DELETE FROM settings", [])
         .map_err(|error| error.to_string())?;
 
     crate::settings::save(&transaction, &backup.settings)?;
+
+    for member in &backup.members {
+        transaction
+            .execute(
+                "INSERT INTO members (id, name, created_at) VALUES (?1, ?2, ?3)",
+                params![member.id, member.name, member.created_at],
+            )
+            .map_err(|error| error.to_string())?;
+    }
 
     for goal in &backup.goals {
         transaction
@@ -146,8 +186,8 @@ pub fn restore(connection: &Connection, backup: &Backup) -> Result<BackupSummary
         transaction
             .execute(
                 "INSERT INTO movements
-                    (id, kind, amount_cents, category, occurred_on, note, goal_id, created_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                    (id, kind, amount_cents, category, occurred_on, note, goal_id, member_id, created_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
                 params![
                     movement.id,
                     movement.kind,
@@ -156,6 +196,7 @@ pub fn restore(connection: &Connection, backup: &Backup) -> Result<BackupSummary
                     movement.occurred_on,
                     movement.note,
                     movement.goal_id,
+                    movement.member_id,
                     movement.created_at
                 ],
             )
@@ -165,6 +206,7 @@ pub fn restore(connection: &Connection, backup: &Backup) -> Result<BackupSummary
     transaction.commit().map_err(|error| error.to_string())?;
 
     Ok(BackupSummary {
+        members: backup.members.len(),
         goals: backup.goals.len(),
         movements: backup.movements.len(),
     })
@@ -174,10 +216,21 @@ pub fn restore(connection: &Connection, backup: &Backup) -> Result<BackupSummary
 mod tests {
     use super::*;
     use crate::db;
+    use crate::members::{self, NewMember};
     use crate::movements::{self, NewMovement};
     use crate::savings_goals::{self, NewSavingsGoal};
 
-    fn sample_data(connection: &Connection) -> i64 {
+    fn sample_data(connection: &Connection) -> (i64, i64) {
+        let member = members::insert(
+            connection,
+            &NewMember {
+                name: "Ana".to_string(),
+            }
+            .validate()
+            .expect("valid member"),
+        )
+        .expect("insert member");
+
         let goal = savings_goals::insert(
             connection,
             &NewSavingsGoal {
@@ -196,36 +249,39 @@ mod tests {
             occurred_on: "2026-12-01".to_string(),
             note: "primera cuota".to_string(),
             goal_id: Some(goal.id),
+            member_id: Some(member.id),
         }
         .validate()
         .expect("valid movement");
 
         movements::insert(connection, &movement).expect("insert movement");
-        goal.id
+        (member.id, goal.id)
     }
 
     #[test]
     fn round_trips_data_through_a_backup() {
         let source = db::open_in_memory().expect("in-memory database");
-        let goal_id = sample_data(&source);
+        let (member_id, goal_id) = sample_data(&source);
 
         let backup = snapshot(&source).expect("snapshot");
+        assert_eq!(backup.members.len(), 1);
         assert_eq!(backup.goals.len(), 1);
         assert_eq!(backup.movements.len(), 1);
 
         let target = db::open_in_memory().expect("in-memory database");
         let summary = restore(&target, &backup).expect("restore");
 
+        assert_eq!(summary.members, 1);
         assert_eq!(summary.goals, 1);
         assert_eq!(summary.movements, 1);
 
         let goals = savings_goals::list(&target).expect("list goals");
-        assert_eq!(goals.len(), 1);
         assert_eq!(goals[0].id, goal_id);
         assert_eq!(goals[0].saved_cents, 100_000);
 
         let restored = movements::list(&target).expect("list movements");
         assert_eq!(restored[0].goal_id, Some(goal_id));
+        assert_eq!(restored[0].member_id, Some(member_id));
         assert_eq!(restored[0].note, "primera cuota");
     }
 

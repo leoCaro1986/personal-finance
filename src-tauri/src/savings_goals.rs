@@ -121,6 +121,7 @@ mod tests {
             occurred_on: "2026-12-04".to_string(),
             note: String::new(),
             goal_id: Some(goal_id),
+            member_id: None,
         }
     }
 

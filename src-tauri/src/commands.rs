@@ -1,6 +1,7 @@
 use tauri::State;
 
 use crate::backup::{self, BackupSummary};
+use crate::members::{self, Member, NewMember};
 use crate::movements::{self, Movement, NewMovement};
 use crate::savings_goals::{self, NewSavingsGoal, SavingsGoal};
 use crate::settings::{self, AppSettings};
@@ -84,6 +85,34 @@ pub fn update_settings(
         .lock()
         .map_err(|_| "database lock poisoned".to_string())?;
     settings::save(&connection, &input)
+}
+
+#[tauri::command]
+pub fn create_member(state: State<'_, AppState>, input: NewMember) -> Result<Member, String> {
+    let validated = input.validate()?;
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    members::insert(&connection, &validated).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn list_members(state: State<'_, AppState>) -> Result<Vec<Member>, String> {
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    members::list(&connection).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn delete_member(state: State<'_, AppState>, id: i64) -> Result<bool, String> {
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    members::delete(&connection, id).map_err(|error| error.to_string())
 }
 
 #[tauri::command]
