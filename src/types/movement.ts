@@ -12,7 +12,7 @@ export interface Movement {
 
 export interface NewMovementInput {
   kind: MovementKind;
-  amount: string;
+  amount_cents: number;
   category: string;
   occurred_on: string;
   note: string;

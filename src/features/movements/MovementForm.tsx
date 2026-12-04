@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 
+import { MoneyInput } from "../../components/MoneyInput";
 import { todayIsoDate } from "../../lib/date";
+import { amountInputToCents } from "../../lib/money";
 import type { MovementKind, NewMovementInput } from "../../types/movement";
 import { movementKindLabels } from "./movementMeta";
 
@@ -35,8 +37,9 @@ export function MovementForm({ onSubmit }: MovementFormProps) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!amount.trim()) {
-      setError("Ingresá un monto.");
+    const amountCents = amountInputToCents(amount);
+    if (amountCents <= 0) {
+      setError("Ingresá un monto mayor a cero.");
       return;
     }
     if (!category.trim()) {
@@ -49,7 +52,7 @@ export function MovementForm({ onSubmit }: MovementFormProps) {
     try {
       await onSubmit({
         kind,
-        amount,
+        amount_cents: amountCents,
         category,
         occurred_on: occurredOn,
         note,
@@ -85,14 +88,7 @@ export function MovementForm({ onSubmit }: MovementFormProps) {
 
       <label className="field">
         <span className="field__label">Monto</span>
-        <input
-          className="field__input"
-          inputMode="decimal"
-          placeholder="0,00"
-          autoComplete="off"
-          value={amount}
-          onChange={(event) => setAmount(event.currentTarget.value)}
-        />
+        <MoneyInput value={amount} onChange={setAmount} />
       </label>
 
       <label className="field">
