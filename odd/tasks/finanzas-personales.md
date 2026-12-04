@@ -18,7 +18,7 @@ Branch: main (local). Delivery strategy: ask-on-risk. Test runner: TBD (introduc
 Assumption A1 — Target platform is Windows 10/11 (WebView2 ships with the OS).
 Assumption A2 — Data is local-only; no server or cloud sync in the first milestones.
 
-Open question Q1 — What "proteccion" means: app unlock (PIN/password), database encryption, or automatic backups.
+Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this stage.
 
 ## Tasks
 
@@ -42,3 +42,9 @@ Open question Q1 — What "proteccion" means: app unlock (PIN/password), databas
   current Tauri docs: NSIS installer; WebView2 is part of Windows 10 (Apr 2018+) and Windows 11;
   `offlineInstaller` available for offline/legacy machines.
 - L5 — Scaffolded at `C:\Users\leocv\Documents\finanzas-app`. `npm run build` and `cargo check` pass.
+  Git initialized; baseline commit `34614fe`.
+- L6 — Engram mirror PENDING: project `finanzas-app` is not yet backed by known context (`unknown_project`).
+  Local document is the source of truth until the project is registered in Engram.
+- L7 — USER (verbatim): "no te preocupes, fue un error mio, tambien me gustaría colgar en mi github entonces inicializa el git y hagamos commits granulares, según lo que me dices ya puedo hacer las primeras pruebas?"
+  Decision: granular work-unit commits adopted; GitHub publishing requested. `gh` CLI not installed and no remote yet.
+  Next checkpoint: user validates `npm run tauri dev` before T2.
