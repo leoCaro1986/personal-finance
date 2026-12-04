@@ -14,6 +14,7 @@ Branch: main. Delivery strategy: ask-on-risk. Test runners: `cargo test` (Rust) 
 - S6 — Provides historical reporting to support decisions. User: "me pueda entregar historicos para una mejor toma de deciciones".
 - S7 — Granular, incremental delivery. User: "es hacerla granular y poco a poco hasta llegar al objetivo".
 - S8 — Distributable by sharing one .exe. User: "si un familiar o conocido quiere algo similar yo solo le comparta el .exe y listo quedó con su programa de finanzas".
+- S9 — Responsive layout that adapts to narrow windows. User: "debemos trabajar responsive".
 
 Assumption A1 — Target platform is Windows 10/11 (WebView2 ships with the OS).
 Assumption A2 — Data is local-only; no server or cloud sync in the first milestones.
@@ -29,7 +30,9 @@ Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this
   `cargo test` OK.
 - T3 — App shell and visual identity: layout, navigation, theme tokens.
 - T4 — Movements UI: form, list, running balance.
-- T5 — Savings goals.
+- T5 — Savings goals: create/delete goals, link saving movements to a goal, track progress.
+  [DONE, inline] Evidence: 13 Rust tests (goal CRUD, linked savings, unlink on delete, legacy-DB migration),
+  11 frontend tests, build green.
 - T6 — Historical charts: month filter + 6-month grouped bar chart (income/expense/saving).
   [DONE, inline] Evidence: 3 new vitest tests for monthly aggregation; 11 frontend tests green; build green.
   Percentage month-over-month deltas remain optional follow-up.
@@ -65,3 +68,8 @@ Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this
   Implemented month filter (native month input + prev/next) affecting summary and list, plus a 6-month
   grouped bar chart highlighting the selected month. Aggregation is client-side in `monthlyTotals` (covered
   by 3 vitest tests). Adding a movement switches the filter to that movement's month.
+- L13 — USER (verbatim): "Listo, graficas revisadas, algo a tener en cuenta es que debemos trabajar responsive, de resto continua"
+  Implemented T5 savings goals: `savings_goals` table, nullable `movements.goal_id` with a safe migration for
+  existing databases, goal progress from linked saving movements, and unlink-on-delete so history is kept.
+  Responsive pass: minimum window lowered to 640x540, breakpoints at 980px and 640px, stacked grids, wrapped
+  header and restructured movement rows. 13 Rust tests and 11 frontend tests green; build green.
