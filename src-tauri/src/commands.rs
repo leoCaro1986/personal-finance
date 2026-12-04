@@ -3,6 +3,7 @@ use tauri::State;
 use crate::backup::{self, BackupSummary};
 use crate::members::{self, Member, NewMember};
 use crate::movements::{self, Movement, NewMovement};
+use crate::reports;
 use crate::savings_goals::{self, NewSavingsGoal, SavingsGoal};
 use crate::settings::{self, AppSettings};
 use crate::AppState;
@@ -122,6 +123,19 @@ pub fn export_backup(state: State<'_, AppState>, path: String) -> Result<BackupS
         .lock()
         .map_err(|_| "database lock poisoned".to_string())?;
     backup::export_to_file(&connection, std::path::Path::new(&path))
+}
+
+#[tauri::command]
+pub fn export_year_csv(
+    state: State<'_, AppState>,
+    year: String,
+    path: String,
+) -> Result<usize, String> {
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    reports::export_year_csv(&connection, &year, std::path::Path::new(&path))
 }
 
 #[tauri::command]
