@@ -15,11 +15,14 @@ Branch: main. Delivery strategy: ask-on-risk. Test runners: `cargo test` (Rust) 
 - S7 — Granular, incremental delivery. User: "es hacerla granular y poco a poco hasta llegar al objetivo".
 - S8 — Distributable by sharing one .exe. User: "si un familiar o conocido quiere algo similar yo solo le comparta el .exe y listo quedó con su programa de finanzas".
 - S9 — Responsive layout that adapts to narrow windows. User: "debemos trabajar responsive".
+- S10 — Annual history: when a new year starts the working view may reset, but the previous year's data must remain available and exportable. User: "al llegar el 1 de enero la app puede reiniciar pero la data del año anterior deberia de poderse extraer".
 
 Assumption A1 — Target platform is Windows 10/11 (WebView2 ships with the OS).
 Assumption A2 — Data is local-only; no server or cloud sync in the first milestones.
 
 Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this stage.
+Q2 — OPEN: does the annual reset only change the default working year (no data deleted), or does it also zero
+balances/goals for the new year while keeping history? Recommendation: never delete; year view + export.
 
 ## Tasks
 
@@ -38,10 +41,14 @@ Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this
 - T6 — Historical charts: month filter + 6-month grouped bar chart (income/expense/saving).
   [DONE, inline] Evidence: 3 new vitest tests for monthly aggregation; 11 frontend tests green; build green.
   Percentage month-over-month deltas remain optional follow-up.
-- T7 — Family profiles.
+- T7 — Family profiles: family members, movement attribution and a member filter.
+  [DONE, inline] Evidence: members table + `member_id` migration, 21 Rust tests (CRUD, unlink on delete,
+  backup roundtrip with members), 11 frontend tests, build green. Per-member goals remain a follow-up.
 - T9 — Backup and restore: export every table to a JSON file and restore it atomically.
   [DONE, inline] Evidence: 18 Rust tests (snapshot/restore roundtrip, version rejection); 11 frontend tests;
   build green; installer 2.27 MiB.
+- T10 — Annual history / year close. [PENDING decision Q2]. Plan: year filter defaulting to the current year,
+  previous years browsable and exportable, no destructive reset.
 - T8 — Packaging: NSIS installer, WebView2 mode, optional portable data folder.
   [PARTIAL, inline] NSIS installer built: `src-tauri/target/release/bundle/nsis/Finanzas_0.1.0_x64-setup.exe`
   (2.20 MiB). WebView2 uses the Windows 10/11 bundled runtime by default. Portable data folder still pending.
@@ -94,3 +101,7 @@ Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this
   Chose backups/export. Added the official dialog plugin, a `backup` module (snapshot + atomic restore inside
   one transaction, version guard) and a Respaldo panel with native save/open dialogs. Restoring refreshes
   movements, goals and settings. Installer rebuilt at 2.27 MiB.
+- L17 — USER (verbatim): "Continua con esa y me gustaria explorar la posibilidad de un historico, porque lo ideal es que las personas tenagn todo el año para sacar sus estadisticas pero al llegar el 1 de enero la app puede reiniciar pero la data del año anterior deberia de poderse extraer"
+  Implemented T7 (members + attribution + filter). Backup version 1 extended with members while staying
+  backward compatible. Annual-history design left pending Q2; recommended non-destructive year filter plus
+  per-year export. Installer rebuilt at 2.28 MiB.
