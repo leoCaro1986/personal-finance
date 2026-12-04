@@ -48,3 +48,4 @@ Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this
 - L7 — USER (verbatim): "no te preocupes, fue un error mio, tambien me gustaría colgar en mi github entonces inicializa el git y hagamos commits granulares, según lo que me dices ya puedo hacer las primeras pruebas?"
   Decision: granular work-unit commits adopted; GitHub publishing requested. `gh` CLI not installed and no remote yet.
   Next checkpoint: user validates `npm run tauri dev` before T2.
+- L8 — GitHub remote added: origin -> https://github.com/leoCaro1986/personal-finance ; `main` pushed and tracking.
