@@ -24,7 +24,9 @@ Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this
 
 - T1 — Scaffold Tauri 2 + React/TS app. [DONE, inline] Evidence: create-tauri-app, npm install, `npm run build` OK,
   `cargo check` OK (tauri 2.13.0, tauri-build 2.8.0).
-- T2 — SQLite persistence: movements schema (type, amount, category, date, note) + insert/list.
+- T2 — SQLite persistence: movements schema (type, amount, category, date, note) + insert/list/delete.
+  [DONE, inline] Evidence: 10 Rust tests pass (money parsing + CRUD on in-memory SQLite); `npm run build` OK;
+  `cargo test` OK.
 - T3 — App shell and visual identity: layout, navigation, theme tokens.
 - T4 — Movements UI: form, list, running balance.
 - T5 — Savings goals.
@@ -49,3 +51,7 @@ Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this
   Decision: granular work-unit commits adopted; GitHub publishing requested. `gh` CLI not installed and no remote yet.
   Next checkpoint: user validates `npm run tauri dev` before T2.
 - L8 — GitHub remote added: origin -> https://github.com/leoCaro1986/personal-finance ; `main` pushed and tracking.
+- L9 — USER (verbatim): "Bueno veo un input para ingresar el nombre y una vez lo ingreso me saluda con los logos que mencionas pero no ocurre nada mas, entiendo que apenas estamos empezando, pero para que nos encaminemos me gusta que la interfaz visual quede en español pero a nivel de codigo manejemos variables en ingles, buenas practicas tanto de cleancode como de aplicar buenos patrones en general, creo que me entiendes pero podemos continuar"
+- L10 — Conventions: UI copy in Spanish; code identifiers and comments in English. Layering: Rust owns
+  persistence and validation (`db`, `money`, `movements`, `commands`); React uses a typed `lib/api` boundary
+  and a `features/movements` folder. T2 verified: 10 tests green, TS build green.
