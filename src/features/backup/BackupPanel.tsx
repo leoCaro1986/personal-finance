@@ -31,7 +31,7 @@ export function BackupPanel({ onRestored }: BackupPanelProps) {
     try {
       const summary = await exportBackup(path);
       setStatus(
-        `Respaldo guardado: ${summary.movements} movimientos y ${summary.goals} metas.`,
+        `Respaldo guardado: ${summary.movements} movimientos, ${summary.goals} metas y ${summary.members} miembros.`,
       );
     } catch (cause) {
       console.error(cause);
@@ -65,7 +65,7 @@ export function BackupPanel({ onRestored }: BackupPanelProps) {
     try {
       const summary = await importBackup(path);
       setStatus(
-        `Respaldo restaurado: ${summary.movements} movimientos y ${summary.goals} metas.`,
+        `Respaldo restaurado: ${summary.movements} movimientos, ${summary.goals} metas y ${summary.members} miembros.`,
       );
       await onRestored();
     } catch (cause) {

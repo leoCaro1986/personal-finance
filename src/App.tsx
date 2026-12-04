@@ -1,6 +1,10 @@
 import { useCallback, useMemo, useState } from "react";
 
 import { currentMonthKey, formatMonthLabel } from "./lib/date";
+import { BackupPanel } from "./features/backup/BackupPanel";
+import { MemberFilter } from "./features/members/MemberFilter";
+import { MembersPanel } from "./features/members/MembersPanel";
+import { useMembers } from "./features/members/useMembers";
 import { MovementForm } from "./features/movements/MovementForm";
 import { MovementList } from "./features/movements/MovementList";
 import { MonthNavigator } from "./features/movements/MonthNavigator";
@@ -10,7 +14,6 @@ import { buildMonthlyTotals } from "./features/movements/monthlyTotals";
 import { useMovements } from "./features/movements/useMovements";
 import { SavingsGoalsPanel } from "./features/savings/SavingsGoalsPanel";
 import { useSavingsGoals } from "./features/savings/useSavingsGoals";
-import { BackupPanel } from "./features/backup/BackupPanel";
 import {
   SettingsProvider,
   useSettings,
@@ -28,50 +31,92 @@ function FinanceApp() {
     addMovement,
     removeMovement,
   } = useMovements();
-  const { reload: reloadSettings } = useSettings();
   const {
     goals,
     addGoal,
     removeGoal,
     refresh: refreshGoals,
   } = useSavingsGoals();
+  const {
+    members,
+    addMember,
+    removeMember,
+    refresh: refreshMembers,
+  } = useMembers();
+  const { reload: reloadSettings } = useSettings();
+
   const [selectedMonth, setSelectedMonth] = useState(currentMonthKey);
+  const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null);
+
+  const memberMovements = useMemo(
+    () =>
+      selectedMemberId === null
+        ? movements
+        : movements.filter(
+            (movement) => movement.member_id === selectedMemberId,
+          ),
+    [movements, selectedMemberId],
+  );
 
   const visibleMovements = useMemo(
     () =>
-      movements.filter((movement) =>
+      memberMovements.filter((movement) =>
         movement.occurred_on.startsWith(selectedMonth),
       ),
-    [movements, selectedMonth],
+    [memberMovements, selectedMonth],
   );
 
   const monthlySeries = useMemo(
-    () => buildMonthlyTotals(movements, selectedMonth, 6),
-    [movements, selectedMonth],
+    () => buildMonthlyTotals(memberMovements, selectedMonth, 6),
+    [memberMovements, selectedMonth],
   );
 
   const handleAddMovement = useCallback(
     async (input: NewMovementInput) => {
       await addMovement(input);
       setSelectedMonth(input.occurred_on.slice(0, 7));
+      setSelectedMemberId(input.member_id ?? null);
       await refreshGoals();
     },
     [addMovement, refreshGoals],
   );
 
+  const handleRemoveMember = useCallback(
+    async (id: number) => {
+      await removeMember(id);
+      if (selectedMemberId === id) {
+        setSelectedMemberId(null);
+      }
+      await refreshMovements();
+    },
+    [removeMember, refreshMovements, selectedMemberId],
+  );
+
   const handleRestored = useCallback(async () => {
-    await Promise.all([refreshMovements(), refreshGoals(), reloadSettings()]);
-  }, [refreshMovements, refreshGoals, reloadSettings]);
+    await Promise.all([
+      refreshMovements(),
+      refreshGoals(),
+      refreshMembers(),
+      reloadSettings(),
+    ]);
+  }, [refreshMovements, refreshGoals, refreshMembers, reloadSettings]);
 
   return (
     <main className="app">
       <header className="app__header">
         <div>
-          <p className="app__eyebrow">Finanzas personales</p>
+          <p className="app__eyebrow">Finanzas personales y familiares</p>
           <h1 className="app__title">Tu dinero, claro</h1>
         </div>
 
-        <MonthNavigator value={selectedMonth} onChange={setSelectedMonth} />
+        <div className="header-controls">
+          <MemberFilter
+            members={members}
+            value={selectedMemberId}
+            onChange={setSelectedMemberId}
+          />
+          <MonthNavigator value={selectedMonth} onChange={setSelectedMonth} />
+        </div>
       </header>
 
       <SummaryCards movements={visibleMovements} />
@@ -87,7 +132,11 @@ function FinanceApp() {
       <div className="app__grid">
         <section className="card">
           <h2 className="card__title">Nuevo movimiento</h2>
-          <MovementForm goals={goals} onSubmit={handleAddMovement} />
+          <MovementForm
+            goals={goals}
+            members={members}
+            onSubmit={handleAddMovement}
+          />
         </section>
 
         <section className="card">
@@ -99,6 +148,7 @@ function FinanceApp() {
           ) : (
             <MovementList
               movements={visibleMovements}
+              members={members}
               onDelete={removeMovement}
               emptyMessage={`No hay movimientos en ${formatMonthLabel(
                 selectedMonth,
@@ -115,6 +165,15 @@ function FinanceApp() {
           goals={goals}
           onCreate={addGoal}
           onDelete={removeGoal}
+        />
+      </section>
+
+      <section className="card">
+        <h2 className="card__title">Miembros de la familia</h2>
+        <MembersPanel
+          members={members}
+          onCreate={addMember}
+          onDelete={handleRemoveMember}
         />
       </section>
 

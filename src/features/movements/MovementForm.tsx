@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { MoneyInput } from "../../components/MoneyInput";
 import { todayIsoDate } from "../../lib/date";
 import { amountInputToCents } from "../../lib/money";
+import type { Member } from "../../types/member";
 import type { MovementKind, NewMovementInput } from "../../types/movement";
 import type { SavingsGoal } from "../../types/savingsGoal";
 import { movementKindLabels } from "./movementMeta";
@@ -24,13 +25,15 @@ const categorySuggestions = [
 
 interface MovementFormProps {
   goals: SavingsGoal[];
+  members: Member[];
   onSubmit: (input: NewMovementInput) => Promise<void>;
 }
 
-export function MovementForm({ goals, onSubmit }: MovementFormProps) {
+export function MovementForm({ goals, members, onSubmit }: MovementFormProps) {
   const [kind, setKind] = useState<MovementKind>("expense");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("");
+  const [memberId, setMemberId] = useState("");
   const [occurredOn, setOccurredOn] = useState(todayIsoDate);
   const [note, setNote] = useState("");
   const [goalId, setGoalId] = useState("");
@@ -60,11 +63,13 @@ export function MovementForm({ goals, onSubmit }: MovementFormProps) {
         occurred_on: occurredOn,
         note,
         goal_id: kind === "saving" && goalId ? Number(goalId) : null,
+        member_id: memberId ? Number(memberId) : null,
       });
       setAmount("");
       setCategory("");
       setNote("");
       setGoalId("");
+      setMemberId("");
     } catch (cause) {
       console.error(cause);
       setError("No pudimos guardar el movimiento.");
@@ -111,6 +116,22 @@ export function MovementForm({ goals, onSubmit }: MovementFormProps) {
             <option key={suggestion} value={suggestion} />
           ))}
         </datalist>
+      </label>
+
+      <label className="field">
+        <span className="field__label">Miembro (opcional)</span>
+        <select
+          className="field__input"
+          value={memberId}
+          onChange={(event) => setMemberId(event.currentTarget.value)}
+        >
+          <option value="">Sin asignar</option>
+          {members.map((member) => (
+            <option key={member.id} value={member.id}>
+              {member.name}
+            </option>
+          ))}
+        </select>
       </label>
 
       {kind === "saving" ? (
