@@ -1,12 +1,41 @@
+import { useCallback, useMemo, useState } from "react";
+
+import { currentMonthKey, formatMonthLabel } from "./lib/date";
 import { MovementForm } from "./features/movements/MovementForm";
 import { MovementList } from "./features/movements/MovementList";
+import { MonthNavigator } from "./features/movements/MonthNavigator";
+import { MonthlyTrendChart } from "./features/movements/MonthlyTrendChart";
 import { SummaryCards } from "./features/movements/SummaryCards";
+import { buildMonthlyTotals } from "./features/movements/monthlyTotals";
 import { useMovements } from "./features/movements/useMovements";
+import type { NewMovementInput } from "./types/movement";
 import "./App.css";
 
 function App() {
   const { movements, isLoading, error, addMovement, removeMovement } =
     useMovements();
+  const [selectedMonth, setSelectedMonth] = useState(currentMonthKey);
+
+  const visibleMovements = useMemo(
+    () =>
+      movements.filter((movement) =>
+        movement.occurred_on.startsWith(selectedMonth),
+      ),
+    [movements, selectedMonth],
+  );
+
+  const monthlySeries = useMemo(
+    () => buildMonthlyTotals(movements, selectedMonth, 6),
+    [movements, selectedMonth],
+  );
+
+  const handleAddMovement = useCallback(
+    async (input: NewMovementInput) => {
+      await addMovement(input);
+      setSelectedMonth(input.occurred_on.slice(0, 7));
+    },
+    [addMovement],
+  );
 
   return (
     <main className="app">
@@ -15,22 +44,40 @@ function App() {
           <p className="app__eyebrow">Finanzas personales</p>
           <h1 className="app__title">Tu dinero, claro</h1>
         </div>
+
+        <MonthNavigator value={selectedMonth} onChange={setSelectedMonth} />
       </header>
 
-      <SummaryCards movements={movements} />
+      <SummaryCards movements={visibleMovements} />
+
+      <section className="card">
+        <h2 className="card__title">Evolución de los últimos 6 meses</h2>
+        <MonthlyTrendChart
+          series={monthlySeries}
+          selectedMonth={selectedMonth}
+        />
+      </section>
 
       <div className="app__grid">
         <section className="card">
           <h2 className="card__title">Nuevo movimiento</h2>
-          <MovementForm onSubmit={addMovement} />
+          <MovementForm onSubmit={handleAddMovement} />
         </section>
 
         <section className="card">
-          <h2 className="card__title">Movimientos</h2>
+          <h2 className="card__title">
+            Movimientos de {formatMonthLabel(selectedMonth)}
+          </h2>
           {isLoading ? (
             <p className="empty-state">Cargando movimientos...</p>
           ) : (
-            <MovementList movements={movements} onDelete={removeMovement} />
+            <MovementList
+              movements={visibleMovements}
+              onDelete={removeMovement}
+              emptyMessage={`No hay movimientos en ${formatMonthLabel(
+                selectedMonth,
+              )}.`}
+            />
           )}
           {error ? <p className="form-error">{error}</p> : null}
         </section>

@@ -6,15 +6,16 @@ import { movementKindLabels, movementKindSigns } from "./movementMeta";
 interface MovementListProps {
   movements: Movement[];
   onDelete: (id: number) => Promise<void>;
+  emptyMessage?: string;
 }
 
-export function MovementList({ movements, onDelete }: MovementListProps) {
+export function MovementList({
+  movements,
+  onDelete,
+  emptyMessage = "Todavía no hay movimientos. Cargá el primero con el formulario.",
+}: MovementListProps) {
   if (movements.length === 0) {
-    return (
-      <p className="empty-state">
-        Todavía no hay movimientos. Cargá el primero con el formulario.
-      </p>
-    );
+    return <p className="empty-state">{emptyMessage}</p>;
   }
 
   return (
