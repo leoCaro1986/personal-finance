@@ -2,6 +2,7 @@ use tauri::State;
 
 use crate::movements::{self, Movement, NewMovement};
 use crate::savings_goals::{self, NewSavingsGoal, SavingsGoal};
+use crate::settings::{self, AppSettings};
 use crate::AppState;
 
 #[tauri::command]
@@ -61,4 +62,25 @@ pub fn delete_savings_goal(state: State<'_, AppState>, id: i64) -> Result<bool, 
         .lock()
         .map_err(|_| "database lock poisoned".to_string())?;
     savings_goals::delete(&connection, id).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn get_settings(state: State<'_, AppState>) -> Result<AppSettings, String> {
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    settings::load(&connection).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn update_settings(
+    state: State<'_, AppState>,
+    input: AppSettings,
+) -> Result<AppSettings, String> {
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    settings::save(&connection, &input)
 }

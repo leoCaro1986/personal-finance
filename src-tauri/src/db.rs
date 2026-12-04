@@ -3,6 +3,11 @@ use std::path::Path;
 use rusqlite::Connection;
 
 const SCHEMA: &str = r#"
+CREATE TABLE IF NOT EXISTS settings (
+    key    TEXT PRIMARY KEY,
+    value  TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS savings_goals (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     name          TEXT    NOT NULL,
