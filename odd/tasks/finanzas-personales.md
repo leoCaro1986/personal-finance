@@ -1,0 +1,44 @@
+# Finanzas App — Personal & Family Finance Desktop App
+
+Objective: a double-click Windows desktop app for personal and family finances (income, expenses, savings),
+with historical analytics for decision making and a highly customizable UI. Delivered incrementally.
+Branch: main (local). Delivery strategy: ask-on-risk. Test runner: TBD (introduced with T2).
+
+## Specs
+
+- S1 — Opens with a double click. User: "solo tenga que dar doble click para abrirla".
+- S2 — UI is intuitive, attractive, simple, and highly customizable. User: "una interfaz intuitiva, llamativa y sencilla, bastante personalizable".
+- S3 — Stores historical data locally. User: "que pueda almacenar data historica".
+- S4 — Covers personal and family finances. User: "llevar mis finanzas personales y familiares".
+- S5 — Records income, expenses, and savings. User: "ingresar: ingresos, gastos, ahorros".
+- S6 — Provides historical reporting to support decisions. User: "me pueda entregar historicos para una mejor toma de deciciones".
+- S7 — Granular, incremental delivery. User: "es hacerla granular y poco a poco hasta llegar al objetivo".
+- S8 — Distributable by sharing one .exe. User: "si un familiar o conocido quiere algo similar yo solo le comparta el .exe y listo quedó con su programa de finanzas".
+
+Assumption A1 — Target platform is Windows 10/11 (WebView2 ships with the OS).
+Assumption A2 — Data is local-only; no server or cloud sync in the first milestones.
+
+Open question Q1 — What "proteccion" means: app unlock (PIN/password), database encryption, or automatic backups.
+
+## Tasks
+
+- T1 — Scaffold Tauri 2 + React/TS app. [DONE, inline] Evidence: create-tauri-app, npm install, `npm run build` OK,
+  `cargo check` OK (tauri 2.13.0, tauri-build 2.8.0).
+- T2 — SQLite persistence: movements schema (type, amount, category, date, note) + insert/list.
+- T3 — App shell and visual identity: layout, navigation, theme tokens.
+- T4 — Movements UI: form, list, running balance.
+- T5 — Savings goals.
+- T6 — Historical charts and month-over-month comparison.
+- T7 — Family profiles.
+- T8 — Packaging: NSIS installer, WebView2 mode, optional portable data folder.
+
+## Log
+
+- L1 — USER (verbatim): "Quiero hacer una aplicación de escritorio que solo tenga que dar doble click para abrirla con una interfaz intuitiva, llamativa y sencilla, bastante personalizable y que pueda almacenar data historica, la idea es empezar a llevar mis finanzas personales y familiares que me permita ingresar: ingresos, gastos, ahorros, y que este me pueda entregar historicos para una mejor toma de deciciones, la idea no es hacerla todo de una, es que lo hagamos paso a paso para que no te satures, entonces es hacerla granular y poco a poco hasta llegar al objetivo"
+- L2 — USER (verbatim): "Si acepto tu sugerencia pero siempre revisa herramientas de actuales, la idea es que si un familiar o conocido quiere algo similar yo solo le comparta el .exe y listo quedó con su programa de finanzas"
+- L3 — USER (verbatim): "proteccion" / "Dale, crealo ahí"
+- L4 — Decision: stack Tauri 2 + React + TypeScript + SQLite. Toolchain verified on machine: Node 24.13.1,
+  npm 11.8.0, Rust 1.94.1, VS 2022 + Windows SDK 10.0.26100, MSVC linker OK. Distribution verified against
+  current Tauri docs: NSIS installer; WebView2 is part of Windows 10 (Apr 2018+) and Windows 11;
+  `offlineInstaller` available for offline/legacy machines.
+- L5 — Scaffolded at `C:\Users\leocv\Documents\finanzas-app`. `npm run build` and `cargo check` pass.
