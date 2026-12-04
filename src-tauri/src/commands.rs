@@ -1,0 +1,32 @@
+use tauri::State;
+
+use crate::movements::{self, Movement, NewMovement};
+use crate::AppState;
+
+#[tauri::command]
+pub fn create_movement(state: State<'_, AppState>, input: NewMovement) -> Result<Movement, String> {
+    let validated = input.validate()?;
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    movements::insert(&connection, &validated).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn list_movements(state: State<'_, AppState>) -> Result<Vec<Movement>, String> {
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    movements::list(&connection).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn delete_movement(state: State<'_, AppState>, id: i64) -> Result<bool, String> {
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    movements::delete(&connection, id).map_err(|error| error.to_string())
+}
