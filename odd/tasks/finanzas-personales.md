@@ -21,8 +21,8 @@ Assumption A1 — Target platform is Windows 10/11 (WebView2 ships with the OS).
 Assumption A2 — Data is local-only; no server or cloud sync in the first milestones.
 
 Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this stage.
-Q2 — OPEN: does the annual reset only change the default working year (no data deleted), or does it also zero
-balances/goals for the new year while keeping history? Recommendation: never delete; year view + export.
+Q2 — RESOLVED: non-destructive. Nothing is deleted or zeroed; the app adds an annual accounting summary and
+Excel-friendly exports for the previous year. Savings goals keep their progress across year changes.
 
 ## Tasks
 
@@ -47,8 +47,9 @@ balances/goals for the new year while keeping history? Recommendation: never del
 - T9 — Backup and restore: export every table to a JSON file and restore it atomically.
   [DONE, inline] Evidence: 18 Rust tests (snapshot/restore roundtrip, version rejection); 11 frontend tests;
   build green; installer 2.27 MiB.
-- T10 — Annual history / year close. [PENDING decision Q2]. Plan: year filter defaulting to the current year,
-  previous years browsable and exportable, no destructive reset.
+- T10 — Annual history: year summary card with a 12-month table, yearly totals and CSV export for Excel.
+  [DONE, inline] Evidence: 23 Rust tests (CSV builder, year filter, BOM/headers); 11 frontend tests; build
+  green. No data is deleted or reset.
 - T8 — Packaging: NSIS installer, WebView2 mode, optional portable data folder.
   [PARTIAL, inline] NSIS installer built: `src-tauri/target/release/bundle/nsis/Finanzas_0.1.0_x64-setup.exe`
   (2.20 MiB). WebView2 uses the Windows 10/11 bundled runtime by default. Portable data folder still pending.
@@ -105,3 +106,7 @@ balances/goals for the new year while keeping history? Recommendation: never del
   Implemented T7 (members + attribution + filter). Backup version 1 extended with members while staying
   backward compatible. Annual-history design left pending Q2; recommended non-destructive year filter plus
   per-year export. Installer rebuilt at 2.28 MiB.
+- L18 — USER (verbatim): "Así es, cuando digo reiniciar no es que se borre algo, incluso como estan las graficas ahorita me parece perfecto pero si me gusta que así como en contabilidad hablamos de año contable podamos tener ese resumen del año anterior o jala un formato que permita ser leido por un excel, pero lo que mencionabas es real y verdadero, si por ejemplo mi meta de ahorro es para mitad del otro año y se reinicia todo entonces muy posiblemente el 1ero de enero perdere esa parte ya ahorrada así que no hay que hacer mucho. por otro lado me gustaria que el readme quede bien documentado de que va la applicación, que hace, como funciona y incluso si puedes tomar control de la parte visual y sacar pantallazos mejor aún"
+  Implemented the annual summary + Excel CSV export (non-destructive). README rewritten in English with
+  features, architecture, data location, build steps and a demo-data screenshot at `docs/screenshots/`.
+  Screenshot generated through a Vite `MOCK=1` alias with in-memory demo data; real data was never used.
