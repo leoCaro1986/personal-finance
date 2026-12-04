@@ -2,7 +2,7 @@
 
 Objective: a double-click Windows desktop app for personal and family finances (income, expenses, savings),
 with historical analytics for decision making and a highly customizable UI. Delivered incrementally.
-Branch: main (local). Delivery strategy: ask-on-risk. Test runner: TBD (introduced with T2).
+Branch: main. Delivery strategy: ask-on-risk. Test runners: `cargo test` (Rust) and `vitest` (frontend).
 
 ## Specs
 
@@ -55,3 +55,7 @@ Q1 — RESOLVED: "proteccion" was a user typo; no protection requirement at this
 - L10 — Conventions: UI copy in Spanish; code identifiers and comments in English. Layering: Rust owns
   persistence and validation (`db`, `money`, `movements`, `commands`); React uses a typed `lib/api` boundary
   and a `features/movements` folder. T2 verified: 10 tests green, TS build green.
+- L11 — USER (verbatim): "Perfecto, guarda y al cerrar y abrir se conservan los datos, lo unico que debemos tener en cuenta es que cuando se ingresa un monto el sistema deberia ir poniendo los puntos y las comas para que no se vaya un 0 demás o menos de resto me gusta y podemos continuar"
+  Decision: live amount mask (dot thousands, comma decimals, max two decimals). The UI converts the typed
+  value to integer cents and Rust receives `amount_cents: i64`, removing separator ambiguity. Frontend test
+  runner added (`vitest`, 8 tests); Rust suite 8 tests. Build green.
