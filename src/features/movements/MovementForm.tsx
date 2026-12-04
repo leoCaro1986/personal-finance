@@ -4,6 +4,7 @@ import { MoneyInput } from "../../components/MoneyInput";
 import { todayIsoDate } from "../../lib/date";
 import { amountInputToCents } from "../../lib/money";
 import type { MovementKind, NewMovementInput } from "../../types/movement";
+import type { SavingsGoal } from "../../types/savingsGoal";
 import { movementKindLabels } from "./movementMeta";
 
 const kinds: MovementKind[] = ["income", "expense", "saving"];
@@ -22,15 +23,17 @@ const categorySuggestions = [
 ];
 
 interface MovementFormProps {
+  goals: SavingsGoal[];
   onSubmit: (input: NewMovementInput) => Promise<void>;
 }
 
-export function MovementForm({ onSubmit }: MovementFormProps) {
+export function MovementForm({ goals, onSubmit }: MovementFormProps) {
   const [kind, setKind] = useState<MovementKind>("expense");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("");
   const [occurredOn, setOccurredOn] = useState(todayIsoDate);
   const [note, setNote] = useState("");
+  const [goalId, setGoalId] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -56,10 +59,12 @@ export function MovementForm({ onSubmit }: MovementFormProps) {
         category,
         occurred_on: occurredOn,
         note,
+        goal_id: kind === "saving" && goalId ? Number(goalId) : null,
       });
       setAmount("");
       setCategory("");
       setNote("");
+      setGoalId("");
     } catch (cause) {
       console.error(cause);
       setError("No pudimos guardar el movimiento.");
@@ -107,6 +112,29 @@ export function MovementForm({ onSubmit }: MovementFormProps) {
           ))}
         </datalist>
       </label>
+
+      {kind === "saving" ? (
+        <label className="field">
+          <span className="field__label">Meta (opcional)</span>
+          <select
+            className="field__input"
+            value={goalId}
+            onChange={(event) => setGoalId(event.currentTarget.value)}
+          >
+            <option value="">Sin meta</option>
+            {goals.map((goal) => (
+              <option key={goal.id} value={goal.id}>
+                {goal.name}
+              </option>
+            ))}
+          </select>
+          {goals.length === 0 ? (
+            <span className="field__hint">
+              Creá una meta para asociar este ahorro.
+            </span>
+          ) : null}
+        </label>
+      ) : null}
 
       <label className="field">
         <span className="field__label">Fecha</span>

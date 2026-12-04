@@ -15,8 +15,8 @@
         "title": "Finanzas",
         "width": 1080,
         "height": 740,
-        "minWidth": 920,
-        "minHeight": 620
+        "minWidth": 640,
+        "minHeight": 540
       }
     ],
     "security": {

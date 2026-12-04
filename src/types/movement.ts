@@ -7,6 +7,7 @@ export interface Movement {
   category: string;
   occurred_on: string;
   note: string;
+  goal_id: number | null;
   created_at: string;
 }
 
@@ -16,4 +17,5 @@ export interface NewMovementInput {
   category: string;
   occurred_on: string;
   note: string;
+  goal_id?: number | null;
 }

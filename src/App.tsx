@@ -8,12 +8,20 @@ import { MonthlyTrendChart } from "./features/movements/MonthlyTrendChart";
 import { SummaryCards } from "./features/movements/SummaryCards";
 import { buildMonthlyTotals } from "./features/movements/monthlyTotals";
 import { useMovements } from "./features/movements/useMovements";
+import { SavingsGoalsPanel } from "./features/savings/SavingsGoalsPanel";
+import { useSavingsGoals } from "./features/savings/useSavingsGoals";
 import type { NewMovementInput } from "./types/movement";
 import "./App.css";
 
 function App() {
   const { movements, isLoading, error, addMovement, removeMovement } =
     useMovements();
+  const {
+    goals,
+    addGoal,
+    removeGoal,
+    refresh: refreshGoals,
+  } = useSavingsGoals();
   const [selectedMonth, setSelectedMonth] = useState(currentMonthKey);
 
   const visibleMovements = useMemo(
@@ -33,8 +41,9 @@ function App() {
     async (input: NewMovementInput) => {
       await addMovement(input);
       setSelectedMonth(input.occurred_on.slice(0, 7));
+      await refreshGoals();
     },
-    [addMovement],
+    [addMovement, refreshGoals],
   );
 
   return (
@@ -61,7 +70,7 @@ function App() {
       <div className="app__grid">
         <section className="card">
           <h2 className="card__title">Nuevo movimiento</h2>
-          <MovementForm onSubmit={handleAddMovement} />
+          <MovementForm goals={goals} onSubmit={handleAddMovement} />
         </section>
 
         <section className="card">
@@ -82,6 +91,15 @@ function App() {
           {error ? <p className="form-error">{error}</p> : null}
         </section>
       </div>
+
+      <section className="card">
+        <h2 className="card__title">Metas de ahorro</h2>
+        <SavingsGoalsPanel
+          goals={goals}
+          onCreate={addGoal}
+          onDelete={removeGoal}
+        />
+      </section>
     </main>
   );
 }
