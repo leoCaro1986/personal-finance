@@ -1,119 +1,121 @@
-# Finanzas — Personal & Family Finance
+# Finanzas — Finanzas personales y familiares
 
-A local-first desktop app to track personal and family finances: income, expenses and savings, with
-monthly and yearly views, charts, savings goals, family member attribution, and Excel-friendly exports.
+Aplicación de escritorio local-first para llevar las finanzas personales y familiares: ingresos, gastos y
+ahorros, con vistas mensuales y anuales, gráficos, metas de ahorro, atribución por miembro y exportaciones
+compatibles con Excel.
 
-![Finanzas dashboard](docs/screenshots/app-dark.png)
+![Panel de Finanzas](docs/screenshots/app-dark.png)
 
-> Screenshot rendered with demo data, not real finances.
+> Captura generada con datos de demostración, no con finanzas reales.
 
-## Why
+## Por qué
 
-Built to be shared as a single installer and used offline: no account, no server, no cloud. All data lives
-in a local SQLite database inside your Windows profile.
+Pensada para compartirse como un único instalador y usarse sin conexión: sin cuenta, sin servidor, sin nube.
+Todos los datos viven en una base SQLite local dentro del perfil de Windows.
 
-## Features
+## Funcionalidades
 
-- Tabbed navigation keeps daily entry (**Movimientos**) separate from analysis, goals, family and settings.
-- Income, expense and saving movements with categories, dates, notes and member attribution.
-- Monthly filter with a 6-month trend chart (income / expenses / savings).
-- Managed category catalog: the entry form picks from it, and backups include it.
-- Category breakdown by month or year, for expenses, income or savings.
-- Annual accounting summary: 12-month table, yearly totals and one-click CSV export for Excel.
-- Savings goals with progress bars; saving movements can be linked to a goal.
-- Family members: attribute movements and filter the whole dashboard by member.
-- Dark/light theme and configurable display currency.
-- JSON backup and restore (all data in one file, restored atomically).
-- Start fresh action that wipes financial data and reseeds the default categories, keeping theme and currency.
-- Responsive layout down to a 640px window.
+- Navegación por pestañas que separa la carga diaria (**Movimientos**) del análisis, metas, familia y ajustes.
+- Movimientos de ingreso, gasto y ahorro con categorías, fechas, notas y atribución por miembro.
+- Filtro mensual con gráfico de tendencia de 6 meses (ingresos / gastos / ahorros).
+- Catálogo de categorías administrable: el formulario elige de la lista y el respaldo lo incluye.
+- Desglose por categoría por mes o año, para gastos, ingresos o ahorros.
+- Resumen contable anual: tabla de 12 meses, totales del año y exportación CSV para Excel en un clic.
+- Metas de ahorro con barras de progreso; los movimientos de ahorro se pueden asociar a una meta.
+- Miembros de la familia: atribución de movimientos y filtro de todo el panel por miembro.
+- Tema claro/oscuro y moneda de visualización configurable.
+- Respaldo y restauración en JSON (toda la data en un archivo, restaurada de forma atómica).
+- Acción "Empezar de cero" que borra la data financiera y vuelve a sembrar las categorías por defecto,
+  manteniendo el tema y la moneda.
+- Diseño responsive hasta una ventana de 640 px.
 
-## Tech stack
+## Stack
 
-- Tauri 2 (Rust) using the system WebView2 runtime.
+- Tauri 2 (Rust) con el runtime WebView2 del sistema.
 - React 19 + TypeScript + Vite.
-- SQLite via `rusqlite` (bundled).
-- Vitest for frontend unit tests and `cargo test` for the Rust backend.
+- SQLite mediante `rusqlite` (bundled).
+- Vitest para tests unitarios del frontend y `cargo test` para el backend en Rust.
 
-## How it works
+## Cómo funciona
 
-- The Rust layer owns persistence and validation: `db`, `money`, `movements`, `savings_goals`, `members`,
-  `settings`, `reports` and `backup`.
-- The React layer talks to Rust through a typed `src/lib/api.ts` boundary.
-- Money is stored as integer cents; the UI handles the Spanish (AR) amount mask and formatting.
-- The database is created and migrated on startup. Existing databases gain new nullable columns safely.
+- La capa Rust es dueña de la persistencia y la validación: `db`, `money`, `movements`, `savings_goals`,
+  `members`, `categories`, `settings`, `reports`, `backup` y `reset`.
+- La capa React se comunica con Rust mediante un límite tipado en `src/lib/api.ts`.
+- El dinero se guarda como centavos enteros; la UI maneja la máscara y el formato de importes en español (AR).
+- La base se crea y migra al iniciar. Las bases existentes reciben columnas nuevas anulables de forma segura.
 
-## Data and privacy
+## Datos y privacidad
 
-- Database: `%APPDATA%\com.leocv.finanzas\finanzas.db` (per Windows user).
-- Nothing leaves the machine. No telemetry.
-- Use **Respaldo → Guardar respaldo** to export a JSON snapshot and **Restaurar** to bring it back.
-- The JSON backup includes movements, members, goals, categories and settings.
-- **Ajustes → Empezar de cero** wipes movements, goals, members and categories. Export a backup first; the
-  action cannot be undone. Theme and currency are preserved.
+- Base de datos: `%APPDATA%\com.leocv.finanzas\finanzas.db` (por usuario de Windows).
+- Nada sale de la máquina. Sin telemetría.
+- Usá **Respaldo → Guardar respaldo** para exportar un snapshot JSON y **Restaurar** para recuperarlo.
+- El respaldo JSON incluye movimientos, miembros, metas, categorías y ajustes.
+- **Ajustes → Empezar de cero** borra movimientos, metas, miembros y categorías. Exportá un respaldo antes;
+  la acción no se puede deshacer. El tema y la moneda se preservan.
 
-## Getting started
+## Primeros pasos
 
-Prerequisites: Node.js 20+, Rust (stable) and the MSVC build tools (Visual Studio Build Tools).
+Requisitos: Node.js 20+, Rust (stable) y las herramientas de compilación MSVC (Visual Studio Build Tools).
 
 ```bash
 npm install
 npm run tauri dev
 ```
 
-Run the checks:
+Ejecutar los checks:
 
 ```bash
 npm test        # frontend (vitest)
-cargo test      # inside src-tauri
-npm run build   # typecheck + frontend build
+cargo test      # dentro de src-tauri
+npm run build   # typecheck + build del frontend
 ```
 
-## Build the Windows installer
+## Generar el instalador de Windows
 
 ```bash
 npm run tauri build
 ```
 
-Output: `src-tauri/target/release/bundle/nsis/Finanzas_0.1.0_x64-setup.exe`.
+Salida: `src-tauri/target/release/bundle/nsis/Finanzas_0.1.0_x64-setup.exe`.
 
-The installer is a standard NSIS setup. WebView2 is already part of Windows 10 (2018+) and Windows 11, so
-there is nothing else to install. The installer is currently unsigned, so SmartScreen may warn; choose
-"More info → Run anyway".
+El instalador es un setup NSIS estándar. WebView2 ya forma parte de Windows 10 (2018+) y Windows 11, así que
+no hay nada más que instalar. El instalador no está firmado, por lo que SmartScreen puede advertir; elegí
+"Más información → Ejecutar de todas formas".
 
-## Excel export
+## Exportación para Excel
 
-The annual summary has an **Exportar año a CSV** button. The CSV is semicolon-separated with a `sep=;` hint,
-a UTF-8 BOM and comma decimals, so Excel opens it directly. Columns:
+El resumen anual tiene un botón **Exportar año a CSV**. El CSV usa punto y coma como separador, una pista
+`sep=;`, BOM UTF-8 y coma decimal, así Excel lo abre directamente. Columnas:
 `Fecha;Tipo;Monto;Categoria;Miembro;Nota;Meta`.
 
-## Project structure
+## Estructura del proyecto
 
 ```text
-src/                  React UI
-  features/           movements, savings, members, reports, settings, backup
-  lib/                typed API boundary, money and date helpers
-  types/              shared TypeScript types
-src-tauri/src/        Rust backend
-  db.rs               schema, migrations and category seeding
-  money.rs            integer-cents validation
-  movements.rs        movements domain and repository
-  savings_goals.rs    savings goals
-  members.rs          family members
-  categories.rs       category catalog
-  settings.rs         theme and currency
-  reports.rs          year CSV export
-  backup.rs           JSON snapshot and restore
-  reset.rs            start-fresh data reset
-docs/screenshots/     documentation screenshots (demo data)
+src/                  UI en React
+  features/           movimientos, ahorros, miembros, categorías, reportes, ajustes, respaldo
+  lib/                límite de API tipado, helpers de dinero y fechas
+  types/              tipos TypeScript compartidos
+src-tauri/src/        Backend en Rust
+  db.rs               esquema, migraciones y siembra de categorías
+  money.rs            validación de centavos enteros
+  movements.rs        dominio y repositorio de movimientos
+  savings_goals.rs    metas de ahorro
+  members.rs          miembros de la familia
+  categories.rs       catálogo de categorías
+  settings.rs         tema y moneda
+  reports.rs          exportación CSV anual
+  backup.rs           snapshot y restauración JSON
+  reset.rs            reinicio de datos ("empezar de cero")
+docs/screenshots/     capturas de documentación (datos de demostración)
 ```
 
 ## Roadmap
 
-- Per-member savings goals (deferred to a future evolution).
-- Year close report with per-category breakdown.
-- Optional password / encryption.
-- Code signing for the Windows installer.
+- Metas de ahorro por miembro (diferido a una próxima evolución).
+- Reporte de cierre de año con desglose por categoría.
+- Contraseña / cifrado opcional.
+- Firma de código para el instalador de Windows.
 
-## License
+## Licencia
 
-Personal project. Add a license if you plan to distribute it.
+Proyecto personal. Agregá una licencia si pensás distribuirlo.
