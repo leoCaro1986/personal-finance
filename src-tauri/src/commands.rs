@@ -5,6 +5,7 @@ use crate::categories::{self, Category, NewCategory};
 use crate::members::{self, Member, NewMember};
 use crate::movements::{self, Movement, NewMovement};
 use crate::reports;
+use crate::reset::{self, ResetSummary};
 use crate::savings_goals::{self, NewSavingsGoal, SavingsGoal};
 use crate::settings::{self, AppSettings};
 use crate::AppState;
@@ -152,6 +153,15 @@ pub fn export_backup(state: State<'_, AppState>, path: String) -> Result<BackupS
         .lock()
         .map_err(|_| "database lock poisoned".to_string())?;
     backup::export_to_file(&connection, std::path::Path::new(&path))
+}
+
+#[tauri::command]
+pub fn reset_data(state: State<'_, AppState>) -> Result<ResetSummary, String> {
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    reset::reset(&connection)
 }
 
 #[tauri::command]

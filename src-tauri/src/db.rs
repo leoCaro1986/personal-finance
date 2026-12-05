@@ -44,7 +44,7 @@ CREATE INDEX IF NOT EXISTS idx_movements_occurred_on
     ON movements (occurred_on);
 "#;
 
-const DEFAULT_CATEGORIES: &[&str] = &[
+pub(crate) const DEFAULT_CATEGORIES: &[&str] = &[
     "Sueldo",
     "Freelance",
     "Supermercado",

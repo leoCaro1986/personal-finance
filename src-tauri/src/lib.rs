@@ -6,6 +6,7 @@ mod members;
 mod money;
 mod movements;
 mod reports;
+mod reset;
 mod savings_goals;
 mod settings;
 
@@ -49,6 +50,7 @@ pub fn run() {
             commands::delete_category,
             commands::export_backup,
             commands::export_year_csv,
+            commands::reset_data,
             commands::import_backup,
         ])
         .run(tauri::generate_context!())
