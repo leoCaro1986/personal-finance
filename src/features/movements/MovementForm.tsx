@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { MoneyInput } from "../../components/MoneyInput";
 import { todayIsoDate } from "../../lib/date";
 import { amountInputToCents } from "../../lib/money";
+import type { Category } from "../../types/category";
 import type { Member } from "../../types/member";
 import type { MovementKind, NewMovementInput } from "../../types/movement";
 import type { SavingsGoal } from "../../types/savingsGoal";
@@ -10,26 +11,19 @@ import { movementKindLabels } from "./movementMeta";
 
 const kinds: MovementKind[] = ["income", "expense", "saving"];
 
-const categorySuggestions = [
-  "Sueldo",
-  "Freelance",
-  "Supermercado",
-  "Transporte",
-  "Vivienda",
-  "Servicios",
-  "Salud",
-  "Ocio",
-  "Educación",
-  "Ahorro",
-];
-
 interface MovementFormProps {
   goals: SavingsGoal[];
   members: Member[];
+  categories: Category[];
   onSubmit: (input: NewMovementInput) => Promise<void>;
 }
 
-export function MovementForm({ goals, members, onSubmit }: MovementFormProps) {
+export function MovementForm({
+  goals,
+  members,
+  categories,
+  onSubmit,
+}: MovementFormProps) {
   const [kind, setKind] = useState<MovementKind>("expense");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("");
@@ -103,19 +97,28 @@ export function MovementForm({ goals, members, onSubmit }: MovementFormProps) {
 
       <label className="field">
         <span className="field__label">Categoría</span>
-        <input
-          className="field__input"
-          list="category-suggestions"
-          placeholder="Ej. Supermercado"
-          autoComplete="off"
-          value={category}
-          onChange={(event) => setCategory(event.currentTarget.value)}
-        />
-        <datalist id="category-suggestions">
-          {categorySuggestions.map((suggestion) => (
-            <option key={suggestion} value={suggestion} />
-          ))}
-        </datalist>
+        {categories.length > 0 ? (
+          <select
+            className="field__input"
+            value={category}
+            onChange={(event) => setCategory(event.currentTarget.value)}
+          >
+            <option value="">Elegí una categoría</option>
+            {categories.map((option) => (
+              <option key={option.id} value={option.name}>
+                {option.name}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input
+            className="field__input"
+            placeholder="Ej. Supermercado"
+            autoComplete="off"
+            value={category}
+            onChange={(event) => setCategory(event.currentTarget.value)}
+          />
+        )}
       </label>
 
       <label className="field">

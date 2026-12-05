@@ -2,6 +2,8 @@ import { useCallback, useMemo, useState } from "react";
 
 import { currentMonthKey, formatMonthLabel } from "./lib/date";
 import { BackupPanel } from "./features/backup/BackupPanel";
+import { CategoriesPanel } from "./features/categories/CategoriesPanel";
+import { useCategories } from "./features/categories/useCategories";
 import { MemberFilter } from "./features/members/MemberFilter";
 import { MembersPanel } from "./features/members/MembersPanel";
 import { useMembers } from "./features/members/useMembers";
@@ -24,12 +26,19 @@ import { SettingsPanel } from "./features/settings/SettingsPanel";
 import type { NewMovementInput } from "./types/movement";
 import "./App.css";
 
-type TabId = "movements" | "summary" | "goals" | "family" | "settings";
+type TabId =
+  | "movements"
+  | "summary"
+  | "goals"
+  | "categories"
+  | "family"
+  | "settings";
 
 const TABS: Array<{ id: TabId; label: string }> = [
   { id: "movements", label: "Movimientos" },
   { id: "summary", label: "Resumen" },
   { id: "goals", label: "Metas" },
+  { id: "categories", label: "Categorías" },
   { id: "family", label: "Familia" },
   { id: "settings", label: "Ajustes" },
 ];
@@ -55,6 +64,12 @@ function FinanceApp() {
     removeMember,
     refresh: refreshMembers,
   } = useMembers();
+  const {
+    categories,
+    addCategory,
+    removeCategory,
+    refresh: refreshCategories,
+  } = useCategories();
   const { reload: reloadSettings } = useSettings();
 
   const [activeTab, setActiveTab] = useState<TabId>("movements");
@@ -116,9 +131,16 @@ function FinanceApp() {
       refreshMovements(),
       refreshGoals(),
       refreshMembers(),
+      refreshCategories(),
       reloadSettings(),
     ]);
-  }, [refreshMovements, refreshGoals, refreshMembers, reloadSettings]);
+  }, [
+    refreshMovements,
+    refreshGoals,
+    refreshMembers,
+    refreshCategories,
+    reloadSettings,
+  ]);
 
   const showPeriodControls =
     activeTab === "movements" || activeTab === "summary";
@@ -167,6 +189,7 @@ function FinanceApp() {
               <MovementForm
                 goals={goals}
                 members={members}
+                categories={categories}
                 onSubmit={handleAddMovement}
               />
             </section>
@@ -224,6 +247,17 @@ function FinanceApp() {
             goals={goals}
             onCreate={addGoal}
             onDelete={removeGoal}
+          />
+        </section>
+      ) : null}
+
+      {activeTab === "categories" ? (
+        <section className="card">
+          <h2 className="card__title">Categorías</h2>
+          <CategoriesPanel
+            categories={categories}
+            onCreate={addCategory}
+            onDelete={removeCategory}
           />
         </section>
       ) : null}

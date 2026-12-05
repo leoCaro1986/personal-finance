@@ -2,12 +2,30 @@
 // It is activated by Vite's `MOCK=1` alias and is never used by the app at
 // runtime.
 import type { BackupSummary } from "../types/backup";
+import type { Category, NewCategoryInput } from "../types/category";
 import type { Member, NewMemberInput } from "../types/member";
 import type { Movement, NewMovementInput } from "../types/movement";
 import type { NewSavingsGoalInput, SavingsGoal } from "../types/savingsGoal";
 import type { AppSettings } from "../types/settings";
 
 const settings: AppSettings = { theme: "dark", currency: "ARS" };
+
+let categories: Category[] = [
+  "Sueldo",
+  "Freelance",
+  "Supermercado",
+  "Transporte",
+  "Vivienda",
+  "Servicios",
+  "Salud",
+  "Ocio",
+  "Educación",
+  "Ahorro",
+].map((name, index) => ({
+  id: index + 1,
+  name,
+  created_at: "2025-01-01 00:00:00",
+}));
 
 let members: Member[] = [
   { id: 1, name: "Ana", created_at: "2025-01-01 00:00:00" },
@@ -60,6 +78,7 @@ let movements: Movement[] = [
 let nextMovementId = 23;
 let nextMemberId = 4;
 let nextGoalId = 3;
+let nextCategoryId = 11;
 
 function m(
   id: number,
@@ -110,6 +129,25 @@ export function createMovement(input: NewMovementInput): Promise<Movement> {
 
 export function deleteMovement(id: number): Promise<boolean> {
   movements = movements.filter((movement) => movement.id !== id);
+  return delay(true);
+}
+
+export function listCategories(): Promise<Category[]> {
+  return delay([...categories]);
+}
+
+export function createCategory(input: NewCategoryInput): Promise<Category> {
+  const created: Category = {
+    id: nextCategoryId++,
+    name: input.name.trim(),
+    created_at: "2026-12-04 00:00:00",
+  };
+  categories = [...categories, created];
+  return delay(created);
+}
+
+export function deleteCategory(id: number): Promise<boolean> {
+  categories = categories.filter((category) => category.id !== id);
   return delay(true);
 }
 
@@ -169,6 +207,7 @@ export function updateSettings(input: AppSettings): Promise<AppSettings> {
 
 export function exportBackup(_path: string): Promise<BackupSummary> {
   return delay({
+    categories: categories.length,
     members: members.length,
     goals: goals.length,
     movements: movements.length,
@@ -177,6 +216,7 @@ export function exportBackup(_path: string): Promise<BackupSummary> {
 
 export function importBackup(_path: string): Promise<BackupSummary> {
   return delay({
+    categories: categories.length,
     members: members.length,
     goals: goals.length,
     movements: movements.length,

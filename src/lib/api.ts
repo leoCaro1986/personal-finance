@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 
 import type { BackupSummary } from "../types/backup";
+import type { Category, NewCategoryInput } from "../types/category";
 import type { Member, NewMemberInput } from "../types/member";
 import type { Movement, NewMovementInput } from "../types/movement";
 import type { NewSavingsGoalInput, SavingsGoal } from "../types/savingsGoal";
@@ -16,6 +17,18 @@ export function createMovement(input: NewMovementInput): Promise<Movement> {
 
 export function deleteMovement(id: number): Promise<boolean> {
   return invoke<boolean>("delete_movement", { id });
+}
+
+export function listCategories(): Promise<Category[]> {
+  return invoke<Category[]>("list_categories");
+}
+
+export function createCategory(input: NewCategoryInput): Promise<Category> {
+  return invoke<Category>("create_category", { input });
+}
+
+export function deleteCategory(id: number): Promise<boolean> {
+  return invoke<boolean>("delete_category", { id });
 }
 
 export function listMembers(): Promise<Member[]> {
