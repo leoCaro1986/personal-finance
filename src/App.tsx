@@ -22,6 +22,7 @@ import {
   SettingsProvider,
   useSettings,
 } from "./features/settings/SettingsContext";
+import { ResetDataPanel } from "./features/settings/ResetDataPanel";
 import { SettingsPanel } from "./features/settings/SettingsPanel";
 import type { NewMovementInput } from "./types/movement";
 import "./App.css";
@@ -141,6 +142,12 @@ function FinanceApp() {
     refreshCategories,
     reloadSettings,
   ]);
+
+  const handleReset = useCallback(async () => {
+    setSelectedMemberId(null);
+    setSelectedMonth(currentMonthKey());
+    await handleRestored();
+  }, [handleRestored]);
 
   const showPeriodControls =
     activeTab === "movements" || activeTab === "summary";
@@ -283,6 +290,11 @@ function FinanceApp() {
           <section className="card">
             <h2 className="card__title">Respaldo</h2>
             <BackupPanel onRestored={handleRestored} />
+          </section>
+
+          <section className="card">
+            <h2 className="card__title">Empezar de cero</h2>
+            <ResetDataPanel onReset={handleReset} />
           </section>
         </>
       ) : null}

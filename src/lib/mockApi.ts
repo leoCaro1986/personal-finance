@@ -5,6 +5,7 @@ import type { BackupSummary } from "../types/backup";
 import type { Category, NewCategoryInput } from "../types/category";
 import type { Member, NewMemberInput } from "../types/member";
 import type { Movement, NewMovementInput } from "../types/movement";
+import type { ResetSummary } from "../types/reset";
 import type { NewSavingsGoalInput, SavingsGoal } from "../types/savingsGoal";
 import type { AppSettings } from "../types/settings";
 
@@ -225,4 +226,18 @@ export function importBackup(_path: string): Promise<BackupSummary> {
 
 export function exportYearCsv(_year: string, _path: string): Promise<number> {
   return delay(movements.length);
+}
+
+export function resetData(): Promise<ResetSummary> {
+  const summary: ResetSummary = {
+    movements: movements.length,
+    goals: goals.length,
+    members: members.length,
+    categories: categories.length,
+  };
+  movements = [];
+  goals = [];
+  members = [];
+  categories = [];
+  return delay(summary);
 }
