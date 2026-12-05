@@ -62,6 +62,10 @@ Excel-friendly exports for the previous year. Savings goals keep their progress 
   categories.
   [DONE, inline] Evidence: 28 Rust tests (seed-once, duplicate rejection, CRUD, backup roundtrip); 16 frontend
   tests; build green. Merging historical free-text synonyms remains a follow-up.
+- T14 — Start fresh: reset command that wipes movements, goals, members and categories in one transaction,
+  reseeds the default categories and keeps settings; exposed in Ajustes behind a native confirmation.
+  [DONE, inline] Evidence: 29 Rust tests (reset preserves settings, reseeds categories, clears linked data);
+  16 frontend tests; build green; installer 2.29 MiB.
 - T8 — Packaging: NSIS installer, WebView2 mode, optional portable data folder.
   [PARTIAL, inline] NSIS installer built: `src-tauri/target/release/bundle/nsis/Finanzas_0.1.0_x64-setup.exe`
   (2.20 MiB). WebView2 uses the Windows 10/11 bundled runtime by default. Portable data folder still pending.
@@ -134,3 +138,7 @@ Excel-friendly exports for the previous year. Savings goals keep their progress 
   Chose the category catalog. Seeded defaults once (settings marker), added CRUD + a Categorías tab, switched
   the form to a catalog select, and extended the backup. The release build initially failed because the app
   was running; the process was stopped (data is saved per operation) and the installer rebuilt at 2.29 MiB.
+- L22 — USER (verbatim): "No se si sea necesario porque la idea es al final que lo tengamos listo eliminar toda la data que este en base de datos y empezar a usarlo en serio" / "dale"
+  Dropped the historical category-merge idea because the plan is to wipe test data before real use. Implemented
+  a guarded "Empezar de cero" action instead: transactional wipe of movements/goals/members/categories,
+  reseed defaults, keep theme/currency, native confirmation, backup suggested.

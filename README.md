@@ -24,6 +24,7 @@ in a local SQLite database inside your Windows profile.
 - Family members: attribute movements and filter the whole dashboard by member.
 - Dark/light theme and configurable display currency.
 - JSON backup and restore (all data in one file, restored atomically).
+- Start fresh action that wipes financial data and reseeds the default categories, keeping theme and currency.
 - Responsive layout down to a 640px window.
 
 ## Tech stack
@@ -46,7 +47,9 @@ in a local SQLite database inside your Windows profile.
 - Database: `%APPDATA%\com.leocv.finanzas\finanzas.db` (per Windows user).
 - Nothing leaves the machine. No telemetry.
 - Use **Respaldo → Guardar respaldo** to export a JSON snapshot and **Restaurar** to bring it back.
-- The JSON backup includes movements, members, goals and settings.
+- The JSON backup includes movements, members, goals, categories and settings.
+- **Ajustes → Empezar de cero** wipes movements, goals, members and categories. Export a backup first; the
+  action cannot be undone. Theme and currency are preserved.
 
 ## Getting started
 
