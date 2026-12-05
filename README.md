@@ -94,19 +94,22 @@ src/                  React UI
   lib/                typed API boundary, money and date helpers
   types/              shared TypeScript types
 src-tauri/src/        Rust backend
-  db.rs               schema and migrations
+  db.rs               schema, migrations and category seeding
+  money.rs            integer-cents validation
   movements.rs        movements domain and repository
   savings_goals.rs    savings goals
   members.rs          family members
+  categories.rs       category catalog
   settings.rs         theme and currency
   reports.rs          year CSV export
   backup.rs           JSON snapshot and restore
+  reset.rs            start-fresh data reset
 docs/screenshots/     documentation screenshots (demo data)
 ```
 
 ## Roadmap
 
-- Per-member savings goals.
+- Per-member savings goals (deferred to a future evolution).
 - Year close report with per-category breakdown.
 - Optional password / encryption.
 - Code signing for the Windows installer.

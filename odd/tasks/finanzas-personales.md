@@ -142,3 +142,6 @@ Excel-friendly exports for the previous year. Savings goals keep their progress 
   Dropped the historical category-merge idea because the plan is to wipe test data before real use. Implemented
   a guarded "Empezar de cero" action instead: transactional wipe of movements/goals/members/categories,
   reseed defaults, keep theme/currency, native confirmation, backup suggested.
+- L23 — USER (verbatim): "Podemos pensarlo para proximas evoluciones, quiero que guardes bien cambios, documentación, incluso los pantallazos del readme y todo pusheado en github"
+  Per-member goals deferred to a future evolution. Final state verified: working tree clean, HEAD equals
+  origin/main, README + screenshot + feature document tracked, 16 frontend and 29 Rust tests green.
