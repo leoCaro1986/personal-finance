@@ -57,6 +57,11 @@ Excel-friendly exports for the previous year. Savings goals keep their progress 
   (expenses by default), percentages, bars, Top 8 and "Otras".
   [DONE, inline] Evidence: 5 new vitest tests (grouping, filters, year prefix, overflow, empty); 16 frontend
   tests green; build green.
+- T13 — Category catalog: `categories` table seeded once with defaults, CRUD commands, a Categorías tab, and
+  a catalog selector in the movement form (free text fallback only if the catalog is empty). Backup includes
+  categories.
+  [DONE, inline] Evidence: 28 Rust tests (seed-once, duplicate rejection, CRUD, backup roundtrip); 16 frontend
+  tests; build green. Merging historical free-text synonyms remains a follow-up.
 - T8 — Packaging: NSIS installer, WebView2 mode, optional portable data folder.
   [PARTIAL, inline] NSIS installer built: `src-tauri/target/release/bundle/nsis/Finanzas_0.1.0_x64-setup.exe`
   (2.20 MiB). WebView2 uses the Windows 10/11 bundled runtime by default. Portable data folder still pending.
@@ -125,3 +130,7 @@ Excel-friendly exports for the previous year. Savings goals keep their progress 
   Implemented the category breakdown in the Resumen tab: normalized category grouping, Mes/Año scope,
   Gastos/Ingresos/Ahorros switch (Gastos default), percentages and bars, Top 8 plus "Otras". Pure aggregation
   function covered by 5 vitest tests.
+- L21 — USER (verbatim): "Dale continua"
+  Chose the category catalog. Seeded defaults once (settings marker), added CRUD + a Categorías tab, switched
+  the form to a catalog select, and extended the backup. The release build initially failed because the app
+  was running; the process was stopped (data is saved per operation) and the installer rebuilt at 2.29 MiB.
