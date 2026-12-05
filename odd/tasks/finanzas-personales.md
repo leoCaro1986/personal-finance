@@ -147,3 +147,7 @@ Excel-friendly exports for the previous year. Savings goals keep their progress 
   origin/main, README + screenshot + feature document tracked, 16 frontend and 29 Rust tests green.
 - L24 — USER (verbatim): "El readme lo prefiero en español"
   README translated to Spanish using a neutral/professional register; screenshot and structure updated.
+- L25 — USER (verbatim): "Documentalo en engram tambien"
+  Registered the project with `engram init finanzas-app` (`.engram/config.json`) and saved a full project
+  observation (#263, architecture) through the Engram CLI, because the MCP write failed with `unknown_project`.
+  Verified readable from both the CLI and the MCP search. Sync artifacts are gitignored.

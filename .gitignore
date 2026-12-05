@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Engram local sync artifacts (.engram/config.json is tracked on purpose)
+.engram/chunks/
+.engram/manifest.json
