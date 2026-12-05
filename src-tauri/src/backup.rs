@@ -16,6 +16,13 @@ pub struct MemberRecord {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+pub struct CategoryRecord {
+    pub id: i64,
+    pub name: String,
+    pub created_at: String,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
 pub struct GoalRecord {
     pub id: i64,
     pub name: String,
@@ -43,6 +50,8 @@ pub struct Backup {
     pub exported_at: String,
     pub settings: AppSettings,
     #[serde(default)]
+    pub categories: Vec<CategoryRecord>,
+    #[serde(default)]
     pub members: Vec<MemberRecord>,
     pub goals: Vec<GoalRecord>,
     pub movements: Vec<MovementRecord>,
@@ -50,6 +59,7 @@ pub struct Backup {
 
 #[derive(Debug, Serialize)]
 pub struct BackupSummary {
+    pub categories: usize,
     pub members: usize,
     pub goals: usize,
     pub movements: usize,
@@ -60,6 +70,19 @@ pub fn snapshot(connection: &Connection) -> rusqlite::Result<Backup> {
     let exported_at: String =
         connection.query_row("SELECT datetime('now')", [], |row| row.get(0))?;
     let settings = crate::settings::load(connection).unwrap_or_default();
+
+    let categories = {
+        let mut statement =
+            connection.prepare("SELECT id, name, created_at FROM categories ORDER BY id")?;
+        let rows = statement.query_map([], |row| {
+            Ok(CategoryRecord {
+                id: row.get(0)?,
+                name: row.get(1)?,
+                created_at: row.get(2)?,
+            })
+        })?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()?
+    };
 
     let members = {
         let mut statement =
@@ -113,6 +136,7 @@ pub fn snapshot(connection: &Connection) -> rusqlite::Result<Backup> {
         version: BACKUP_VERSION,
         exported_at,
         settings,
+        categories,
         members,
         goals,
         movements,
@@ -125,6 +149,7 @@ pub fn export_to_file(connection: &Connection, path: &Path) -> Result<BackupSumm
     fs::write(path, json).map_err(|error| error.to_string())?;
 
     Ok(BackupSummary {
+        categories: backup.categories.len(),
         members: backup.members.len(),
         goals: backup.goals.len(),
         movements: backup.movements.len(),
@@ -158,10 +183,22 @@ pub fn restore(connection: &Connection, backup: &Backup) -> Result<BackupSummary
         .execute("DELETE FROM members", [])
         .map_err(|error| error.to_string())?;
     transaction
+        .execute("DELETE FROM categories", [])
+        .map_err(|error| error.to_string())?;
+    transaction
         .execute("DELETE FROM settings", [])
         .map_err(|error| error.to_string())?;
 
     crate::settings::save(&transaction, &backup.settings)?;
+
+    for category in &backup.categories {
+        transaction
+            .execute(
+                "INSERT INTO categories (id, name, created_at) VALUES (?1, ?2, ?3)",
+                params![category.id, category.name, category.created_at],
+            )
+            .map_err(|error| error.to_string())?;
+    }
 
     for member in &backup.members {
         transaction
@@ -206,6 +243,7 @@ pub fn restore(connection: &Connection, backup: &Backup) -> Result<BackupSummary
     transaction.commit().map_err(|error| error.to_string())?;
 
     Ok(BackupSummary {
+        categories: backup.categories.len(),
         members: backup.members.len(),
         goals: backup.goals.len(),
         movements: backup.movements.len(),

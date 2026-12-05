@@ -1,6 +1,7 @@
 use tauri::State;
 
 use crate::backup::{self, BackupSummary};
+use crate::categories::{self, Category, NewCategory};
 use crate::members::{self, Member, NewMember};
 use crate::movements::{self, Movement, NewMovement};
 use crate::reports;
@@ -114,6 +115,34 @@ pub fn delete_member(state: State<'_, AppState>, id: i64) -> Result<bool, String
         .lock()
         .map_err(|_| "database lock poisoned".to_string())?;
     members::delete(&connection, id).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn create_category(state: State<'_, AppState>, input: NewCategory) -> Result<Category, String> {
+    let validated = input.validate()?;
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    categories::insert(&connection, &validated)
+}
+
+#[tauri::command]
+pub fn list_categories(state: State<'_, AppState>) -> Result<Vec<Category>, String> {
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    categories::list(&connection).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn delete_category(state: State<'_, AppState>, id: i64) -> Result<bool, String> {
+    let connection = state
+        .db
+        .lock()
+        .map_err(|_| "database lock poisoned".to_string())?;
+    categories::delete(&connection, id).map_err(|error| error.to_string())
 }
 
 #[tauri::command]

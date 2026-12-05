@@ -1,11 +1,18 @@
 use std::path::Path;
 
 use rusqlite::Connection;
+use rusqlite::OptionalExtension;
 
 const SCHEMA: &str = r#"
 CREATE TABLE IF NOT EXISTS settings (
     key    TEXT PRIMARY KEY,
     value  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS categories (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT    NOT NULL COLLATE NOCASE UNIQUE,
+    created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS members (
@@ -37,6 +44,19 @@ CREATE INDEX IF NOT EXISTS idx_movements_occurred_on
     ON movements (occurred_on);
 "#;
 
+const DEFAULT_CATEGORIES: &[&str] = &[
+    "Sueldo",
+    "Freelance",
+    "Supermercado",
+    "Transporte",
+    "Vivienda",
+    "Servicios",
+    "Salud",
+    "Ocio",
+    "Educación",
+    "Ahorro",
+];
+
 /// Opens the on-disk database and applies the schema.
 pub fn open(path: impl AsRef<Path>) -> rusqlite::Result<Connection> {
     let connection = Connection::open(path)?;
@@ -67,6 +87,7 @@ fn configure(connection: &Connection) -> rusqlite::Result<()> {
         "member_id",
         "member_id INTEGER REFERENCES members (id)",
     )?;
+    seed_categories(connection)?;
     Ok(())
 }
 
@@ -93,6 +114,37 @@ fn ensure_column(
     if !already_exists {
         connection.execute(&format!("ALTER TABLE {table} ADD COLUMN {definition}"), [])?;
     }
+
+    Ok(())
+}
+
+/// Inserts the default catalog once. A settings marker prevents reseeding after
+/// the user deliberately deletes every category.
+fn seed_categories(connection: &Connection) -> rusqlite::Result<()> {
+    let already_seeded: Option<String> = connection
+        .query_row(
+            "SELECT value FROM settings WHERE key = 'categories_seeded'",
+            [],
+            |row| row.get(0),
+        )
+        .optional()?;
+
+    if already_seeded.is_some() {
+        return Ok(());
+    }
+
+    for name in DEFAULT_CATEGORIES {
+        connection.execute(
+            "INSERT OR IGNORE INTO categories (name) VALUES (?1)",
+            [name],
+        )?;
+    }
+
+    connection.execute(
+        "INSERT INTO settings (key, value) VALUES ('categories_seeded', '1')
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        [],
+    )?;
 
     Ok(())
 }
@@ -131,5 +183,22 @@ mod tests {
 
         assert!(columns.iter().any(|column| column == "goal_id"));
         assert!(columns.iter().any(|column| column == "member_id"));
+    }
+
+    #[test]
+    fn seeds_the_default_category_catalog_once() {
+        let connection = open_in_memory().expect("in-memory database");
+        let count: i64 = connection
+            .query_row("SELECT COUNT(*) FROM categories", [], |row| row.get(0))
+            .expect("count");
+
+        assert_eq!(count as usize, DEFAULT_CATEGORIES.len());
+
+        configure(&connection).expect("configure again");
+        let count_again: i64 = connection
+            .query_row("SELECT COUNT(*) FROM categories", [], |row| row.get(0))
+            .expect("count");
+
+        assert_eq!(count_again, count);
     }
 }

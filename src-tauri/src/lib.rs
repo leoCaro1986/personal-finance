@@ -1,4 +1,5 @@
 mod backup;
+mod categories;
 mod commands;
 mod db;
 mod members;
@@ -43,6 +44,9 @@ pub fn run() {
             commands::create_member,
             commands::list_members,
             commands::delete_member,
+            commands::create_category,
+            commands::list_categories,
+            commands::delete_category,
             commands::export_backup,
             commands::export_year_csv,
             commands::import_backup,
